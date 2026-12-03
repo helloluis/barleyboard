@@ -1,0 +1,16 @@
+app/build-profile.json5
+**/build/
+**/.hvigor/
+**/oh_modules/
+**/node_modules/
+**/.idea/
+**/local.properties
+**/*.p12
+**/*.p7b
+**/*.cer
+**/*.jks
+**/*.keystore
+**/*.hap
+**/*.log
+**/.DS_Store
+evidence/

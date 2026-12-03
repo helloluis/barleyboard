@@ -1,0 +1,9 @@
+Barleyboard — experimental native port; not an official AnySoftKeyboard release.
+
+Gesture geometry adapted from GestureTypingDetector.java in AnySoftKeyboard commit45c8737c5041af7f666a765a1254af0a999e6c1e, under Apache-2.0. Original repository: https://github.com/AnySoftKeyboard/AnySoftKeyboard
+Changes: Android/Rx dependencies removed, typed portable implementation, canonical keyboard coordinates, duplicate-point handling, deterministic merging and dictionary index rebuilding. No input logging, network transport or persistence.
+
+The English frequency corpus is en_wordlist.combined.gz from that source, SHA25607682388185c285d307e341d1733331af8699f735b4137e9f22571017fab69d2. It is byte-identical to the Android Open Source Project LatinIME corpus, verified against the public AOSP source. Upstream: https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/refs/heads/main/dictionaries/en_wordlist.combined.gz
+The Android Open Source Project copyright2008, Apache-2.0; see NOTICE-AOSP-LatinIME.txt and LICENSE-AnySoftKeyboard.txt. Adaptation: ASCII alphabetic words of at most32 letters, lowercase, case variants merged by maximum frequency, converted to TSV. No other corpora or Wikimedia input files are included in this native build. No personal vocabulary included.
+
+Visual approach inspired by FlorisBoard (https://github.com/florisboard/florisboard), Apache-2.0, reference commit5e84280e09eae7156f20bca74e5c7e84c5b34053. This is an original ArkUI implementation, not an official FlorisBoard port or release; no FlorisBoard code, icon, font or theme assets are bundled. Native floating-panel integration and visual implementation Copyright2026 Barleyboard contributors, Apache-2.0.

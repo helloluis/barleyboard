@@ -1,0 +1,8 @@
+{
+  "upstream_commit": "45c8737c5041af7f666a765a1254af0a999e6c1e",
+  "source_sha256": "07682388185c285d307e341d1733331af8699f735b4137e9f22571017fab69d2",
+  "output_sha256": "05417f556230fc9555ef9f68677f4f8fe3fb54411b7a8913a508afc82a4682fa",
+  "entries": 131544,
+  "private_content": false,
+  "transform": "ASCII alphabetic <=32, lowercase, maximum case-variant frequency"
+}

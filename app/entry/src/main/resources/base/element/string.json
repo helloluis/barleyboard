@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "Barleyboard"
+    },
+    {
+      "name": "module_desc",
+      "value": "Offline native English input-method integration test"
+    },
+    {
+      "name": "english",
+      "value": "Barleyboard — English (US)"
+    }
+  ]
+}

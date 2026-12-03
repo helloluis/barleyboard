@@ -1,0 +1,363 @@
+{
+  "utc": "2026-12-03T23:54:27.772505+00:00",
+  "release": "Barleyboard 0.0.3",
+  "artifact": {
+    "utc": "2026-12-03T23:52:27.836203+00:00",
+    "display_name": "Barleyboard",
+    "version": "0.0.3",
+    "bundle": "dev.foldae.englishkeyboard",
+    "sha256": "c6b8571cbce81bbb97b82af39032108456a689027b60a80f15be834777140c15",
+    "bytes": 1875494,
+    "signing_continuity": true,
+    "signer_chain_sha256": "587b180f25a8ce6e984bdfb18415b1e7cfbc711919cd4633655cde97314ea753",
+    "source_files": 22,
+    "source_manifest_sha256": "e8a7f135218d3e2631d81b384ef83dc15a4644918cd8e88c808e495b95c057d3",
+    "permissions": []
+  },
+  "hardware": {
+    "model": "SPN-W52",
+    "reported_os": "OpenHarmony-7.0.0.109",
+    "native_app_display_verified": "Barleyboard",
+    "normal_chooser_selected": true,
+    "fallback_preserved": true,
+    "tests": [
+      {
+        "app": "Browser",
+        "test": "native drags retain blank field",
+        "pass": true,
+        "expected_synthetic_text": "",
+        "actual_length": 0
+      },
+      {
+        "app": "Browser",
+        "test": "large automatic glide",
+        "pass": true,
+        "expected_synthetic_text": "to",
+        "actual_length": 2
+      },
+      {
+        "app": "Browser",
+        "test": "large optional correction",
+        "pass": true,
+        "expected_synthetic_text": "too",
+        "actual_length": 3
+      },
+      {
+        "app": "Browser",
+        "test": "Barleyboard Large blank",
+        "pass": true,
+        "expected_synthetic_text": "",
+        "actual_length": 0
+      },
+      {
+        "app": "Browser",
+        "test": "Barleyboard Large glide",
+        "pass": true,
+        "expected_synthetic_text": "to",
+        "actual_length": 2
+      },
+      {
+        "app": "Browser",
+        "test": "Barleyboard Large alternative",
+        "pass": true,
+        "expected_synthetic_text": "too",
+        "actual_length": 3
+      },
+      {
+        "app": "Browser",
+        "test": "Barleyboard Large automatic spacing",
+        "pass": true,
+        "expected_synthetic_text": "too to",
+        "actual_length": 6
+      },
+      {
+        "app": "Browser",
+        "test": "Barleyboard Large punctuation",
+        "pass": true,
+        "expected_synthetic_text": "too to. to",
+        "actual_length": 10
+      },
+      {
+        "app": "Browser",
+        "test": "Barleyboard Large explicit space",
+        "pass": true,
+        "expected_synthetic_text": "too to. to to",
+        "actual_length": 13
+      },
+      {
+        "app": "Browser",
+        "test": "Barleyboard Large backspace",
+        "pass": true,
+        "expected_synthetic_text": "too to. to t",
+        "actual_length": 12
+      },
+      {
+        "app": "Browser",
+        "test": "Compact selection keeps focus and blank editor",
+        "pass": true,
+        "expected_synthetic_text": "",
+        "actual_length": 0
+      },
+      {
+        "app": "Browser",
+        "test": "Compact automatic entry",
+        "pass": true,
+        "expected_synthetic_text": "to",
+        "actual_length": 2
+      },
+      {
+        "app": "Browser",
+        "test": "Compact correction",
+        "pass": true,
+        "expected_synthetic_text": "too",
+        "actual_length": 3
+      },
+      {
+        "app": "Browser",
+        "test": "Compact spacing and punctuation",
+        "pass": true,
+        "expected_synthetic_text": "too to. to",
+        "actual_length": 10
+      },
+      {
+        "app": "Browser",
+        "test": "Compact backspace",
+        "pass": true,
+        "expected_synthetic_text": "too to. t",
+        "actual_length": 9
+      },
+      {
+        "app": "Browser",
+        "test": "Compact dragging preserves editor",
+        "pass": true,
+        "expected_synthetic_text": "too to. t",
+        "actual_length": 9
+      },
+      {
+        "app": "Notes",
+        "test": "Large Notes new blank document",
+        "pass": true,
+        "expected_synthetic_text": "",
+        "actual_length": 0
+      },
+      {
+        "app": "Notes",
+        "test": "Large Notes automatic entry",
+        "pass": true,
+        "expected_synthetic_text": "to",
+        "actual_length": 2
+      },
+      {
+        "app": "Notes",
+        "test": "Large Notes correction",
+        "pass": true,
+        "expected_synthetic_text": "too",
+        "actual_length": 3
+      },
+      {
+        "app": "Notes",
+        "test": "Large Notes spacing and punctuation",
+        "pass": true,
+        "expected_synthetic_text": "too to. to",
+        "actual_length": 10
+      },
+      {
+        "app": "Notes",
+        "test": "Large Notes backspace",
+        "pass": true,
+        "expected_synthetic_text": "too to. t",
+        "actual_length": 9
+      },
+      {
+        "app": "Notes",
+        "test": "Compact Notes entry after resizing",
+        "pass": true,
+        "expected_synthetic_text": "too to. t to",
+        "actual_length": 12
+      },
+      {
+        "app": "Notes",
+        "test": "Compact Notes correction",
+        "pass": true,
+        "expected_synthetic_text": "too to. t too",
+        "actual_length": 13
+      },
+      {
+        "app": "Notes",
+        "test": "Compact Notes drag preserves focus and text",
+        "pass": true,
+        "expected_synthetic_text": "too to. t too",
+        "actual_length": 13
+      },
+      {
+        "app": "Browser",
+        "test": "Dock transition stays visible and focused",
+        "pass": true,
+        "expected_synthetic_text": "",
+        "actual_length": 0
+      },
+      {
+        "app": "Browser",
+        "test": "Docked automatic entry",
+        "pass": true,
+        "expected_synthetic_text": "to",
+        "actual_length": 2
+      },
+      {
+        "app": "Browser",
+        "test": "Undock transition stays visible and focused",
+        "pass": true,
+        "expected_synthetic_text": "to",
+        "actual_length": 2
+      },
+      {
+        "app": "Browser",
+        "test": "FINAL Large automatic entry",
+        "pass": true,
+        "expected_synthetic_text": "to",
+        "actual_length": 2
+      },
+      {
+        "app": "Browser",
+        "test": "FINAL Large correction",
+        "pass": true,
+        "expected_synthetic_text": "too",
+        "actual_length": 3
+      },
+      {
+        "app": "Browser",
+        "test": "FINAL Compact entry and spacing",
+        "pass": true,
+        "expected_synthetic_text": "too to",
+        "actual_length": 6
+      },
+      {
+        "app": "Browser",
+        "test": "FINAL Compact correction",
+        "pass": true,
+        "expected_synthetic_text": "too too",
+        "actual_length": 7
+      },
+      {
+        "app": "Browser",
+        "test": "FINAL Compact drag and focus",
+        "pass": true,
+        "expected_synthetic_text": "too too",
+        "actual_length": 7
+      },
+      {
+        "app": "Notes",
+        "test": "FINAL Notes persistence across app/update",
+        "pass": true,
+        "expected_synthetic_text": "too to. t too",
+        "actual_length": 13
+      },
+      {
+        "app": "Notes",
+        "test": "FINAL Notes keyboard reopening",
+        "pass": true,
+        "expected_synthetic_text": "too to. t too",
+        "actual_length": 13
+      }
+    ],
+    "native_drag_tests": [
+      {
+        "requested": [
+          230,
+          110
+        ],
+        "actual": [
+          230,
+          110
+        ],
+        "focus_preserved": true,
+        "pass": true
+      },
+      {
+        "requested": [
+          -150,
+          -70
+        ],
+        "actual": [
+          -150,
+          -70
+        ],
+        "focus_preserved": true,
+        "pass": true
+      },
+      {
+        "requested": [
+          120,
+          60
+        ],
+        "actual": [
+          120,
+          60
+        ],
+        "focus_preserved": true,
+        "pass": true
+      }
+    ],
+    "screen_edge_tests": [
+      {
+        "end": [
+          3180,
+          1600
+        ],
+        "panel": [
+          2070,
+          1538,
+          1170,
+          585
+        ],
+        "in_screen": true
+      },
+      {
+        "end": [
+          80,
+          200
+        ],
+        "panel": [
+          14,
+          138,
+          1170,
+          585
+        ],
+        "in_screen": true
+      }
+    ],
+    "final_artifact_smoke": "PASS: Large/Compact input and correction, Compact drag/focus, Notes document persistence and keyboard reopening",
+    "screenshots": "Reviewed full-screen synthetic Browser only"
+  },
+  "source_checks": {
+    "clean_unsigned_build": true,
+    "bounds_cases_passed": 13,
+    "composition_cases_passed": 11,
+    "glide_fixture": {
+      "passed": 19,
+      "total": 20,
+      "known_failure": "typing ranks topping first"
+    },
+    "synthetic_dictionary_merge": true
+  },
+  "limitations": [
+    "No full device reboot acceptance",
+    "No broad human accuracy benchmark for this UI release",
+    "No private personal-dictionary import",
+    "No Android compatibility-app input acceptance",
+    "Tap prediction/autocorrection incomplete",
+    "Panel size/position not persisted across process restart"
+  ],
+  "privacy": {
+    "private_vocabulary_included": false,
+    "private_vocabulary_accessed_for_release": false,
+    "typing_logs": false,
+    "network_permissions": false,
+    "signing_material_published": false
+  },
+  "prior_failed_approaches": [
+    "Per-touch moveTo lost drag movement; replaced with native startMoving",
+    "External popup did not appear; replaced with in-panel menu",
+    "Dock transition hid panel due to duplicate hide; transition guard passes physical dock/undock tests"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "subtypes": [
+    {
+      "icon": "$media:app_icon",
+      "id": "english_us",
+      "label": "$string:english",
+      "locale": "en-US",
+      "language": "english",
+      "mode": "lower"
+    }
+  ]
+}
