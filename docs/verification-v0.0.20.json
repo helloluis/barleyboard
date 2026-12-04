@@ -1,0 +1,178 @@
+{
+  "utc": "2026-12-04T10:58:45.799754+00:00",
+  "release": "Barleyboard 0.0.20 development candidate",
+  "artifact": {
+    "version": "0.0.20",
+    "sha256": "1273d53034b6e9b26899ed41d7cfed986a8fd3eb15ee8a001cd9aac0a8bbaa3a",
+    "bytes": 1954349,
+    "signature_verified": true,
+    "same_signer": true,
+    "same_uid": true,
+    "same_first_install_time": true,
+    "installed": true,
+    "source_manifest_verified": true,
+    "private_seed_accessed": false
+  },
+  "bundle": "dev.foldae.englishkeyboard",
+  "source_manifest_sha256": "06b14fb1006bd8a072715662543cac00b39a7ea60b58998704b1429cb8192f83",
+  "api_level": 21,
+  "source_checks": {
+    "activation": {
+      "passed": 20,
+      "scope": "Actual extension and panel source with mocked framework; NOT physical PDF reader proof"
+    },
+    "panel": {
+      "passed": 38,
+      "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof"
+    },
+    "writer": {
+      "passed": 19,
+      "scope": "synthetic portable composition tests, not device acceptance"
+    },
+    "session": {
+      "passed": 8,
+      "scope": "Mac synthetic client tests; no hardware acceptance"
+    },
+    "trail": {
+      "passed": 8,
+      "scope": "Mac visual model tests; physical smoothness untested"
+    },
+    "geometry": {
+      "passed": 13,
+      "scope": "portable bounds; test_geometry.cjs stdout; not physical drag/focus proof"
+    }
+  },
+  "physical_status": "Installed in place on MateBook Fold S SPN-W52. Visual/typing checks pass as listed; full keyboard closeout incomplete.",
+  "known_open": [
+    "WPS Office 12.1.3.28090 read-only PDF popup reproduced",
+    "Dock/float visibility fails; v017 and v019 experimental fixes failed and were removed from v020",
+    "Huawei clamshell keyboard handover",
+    "private dictionary import and device restart persistence",
+    "broad human glide accuracy; known idealized typing-to-topping miss",
+    "screen-reader/hover-tooltip end-to-end qualification"
+  ],
+  "physical_checks": [
+    {
+      "test": "Synthetic Notes fixture reset",
+      "pass": true
+    },
+    {
+      "test": "Notes Large automatic glide",
+      "pass": true
+    },
+    {
+      "test": "Notes consecutive glide spacing",
+      "pass": true
+    },
+    {
+      "test": "Notes Compact consecutive glide spacing",
+      "pass": true
+    },
+    {
+      "test": "Notes punctuation spacing",
+      "pass": true
+    },
+    {
+      "test": "Icon Backspace changes exactly one character",
+      "pass": true
+    },
+    {
+      "test": "Notes Close hides",
+      "pass": true
+    },
+    {
+      "test": "Notes Close retains text",
+      "pass": true
+    },
+    {
+      "test": "Notes explicit refocus reopens",
+      "pass": true
+    },
+    {
+      "test": "Compact drag retains editor focus and stays bounded",
+      "pass": true
+    },
+    {
+      "test": "Sliver size and focus",
+      "pass": true
+    },
+    {
+      "test": "Double tap returns Large",
+      "pass": true
+    },
+    {
+      "test": "Browser final Large automatic glide",
+      "pass": true
+    },
+    {
+      "test": "Browser final consecutive spacing",
+      "pass": true
+    },
+    {
+      "test": "Browser final Compact spacing",
+      "pass": true
+    },
+    {
+      "test": "Shift icon changes next letter",
+      "pass": false,
+      "status": "invalid expectation: existing word writer correctly separated the following tapped uppercase letter"
+    },
+    {
+      "test": "Shift icon capitalizes next key and preserves separator",
+      "pass": true
+    },
+    {
+      "test": "Browser Backspace removes uppercase letter only",
+      "pass": true
+    },
+    {
+      "test": "Glide after Backspace does not double space",
+      "pass": true
+    },
+    {
+      "test": "Browser final Close hides",
+      "pass": true
+    },
+    {
+      "test": "Browser final Close retains text",
+      "pass": true
+    },
+    {
+      "test": "Browser final field tap reopens",
+      "pass": true
+    },
+    {
+      "test": "Browser optional correction verification",
+      "pass": false,
+      "status": "not verified: accessibility suggestion selector did not match; no guessed click"
+    },
+    {
+      "test": "Browser optional correction using visually verified too suggestion",
+      "pass": true,
+      "method": "keyboard-only screenshot verified current three candidates; tap middle suggestion; earlier accessibility selector unavailable"
+    },
+    {
+      "test": "Actual wider translucent trail and clear on lift",
+      "pass": true,
+      "scope": "cropped device captures; age expiry separately tested with synthetic clocks; frame rate unmeasured"
+    }
+  ],
+  "historical_physical": {
+    "version": "0.0.12",
+    "bluetooth_connect": "Luis confirmed complete hide; live window inspection agreed",
+    "bluetooth_disconnect": "Luis confirmed return after field tap; live window inspection agreed"
+  },
+  "failed_docking_attempts": [
+    "v015 changes mode but hides",
+    "v017 prevalidation approach failed physical visibility",
+    "v018 diagnostic found late framework hide after native show",
+    "v019 acknowledgement approach still failed physical visibility; both attempted changes excluded from v020"
+  ],
+  "privacy": {
+    "private_seed_accessed": false,
+    "private_words_in_source_or_hap": false,
+    "final_app_diagnostic_logging": false,
+    "captures": "cropped keyboard only, synthetic gestures"
+  },
+  "inspector_limitation": "IME panel dump returned only an empty root. Correction was then verified using the actual cropped visual candidates and observed text replacement; accessibility/tooltip runtime qualification remains open."
+}

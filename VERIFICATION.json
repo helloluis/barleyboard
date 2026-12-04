@@ -1,99 +1,178 @@
 {
-  "utc": "2026-12-04T01:29:44.434448+00:00",
-  "release": "Barleyboard 0.0.4",
+  "utc": "2026-12-04T10:58:45.799754+00:00",
+  "release": "Barleyboard 0.0.20 development candidate",
   "artifact": {
-    "utc": "2026-12-04T01:28:07.646122+00:00",
-    "display_name": "Barleyboard",
-    "version": "0.0.4",
-    "bundle": "dev.foldae.englishkeyboard",
-    "sha256": "44ead10e2e1ce1db2d2a44d98618f2330fb0c285b8537cc40062c4a5721e3ff2",
-    "bytes": 1907102,
-    "signing_continuity": true,
-    "signer_chain_sha256": "587b180f25a8ce6e984bdfb18415b1e7cfbc711919cd4633655cde97314ea753",
-    "source_files": 25,
-    "source_manifest_sha256": "975c0cd834dca88e820f1eac670644d6c445c1ca4736affb252475f6dd511add",
-    "permissions": [],
-    "device_bound_development_build": true,
-    "private_dictionary_included": false
+    "version": "0.0.20",
+    "sha256": "1273d53034b6e9b26899ed41d7cfed986a8fd3eb15ee8a001cd9aac0a8bbaa3a",
+    "bytes": 1954349,
+    "signature_verified": true,
+    "same_signer": true,
+    "same_uid": true,
+    "same_first_install_time": true,
+    "installed": true,
+    "source_manifest_verified": true,
+    "private_seed_accessed": false
   },
-  "device_status": "Disconnected. Not installed or physically tested. Last verified installed release: 0.0.3.",
-  "historical_device_evidence": "docs/verification-v0.0.3.json",
+  "bundle": "dev.foldae.englishkeyboard",
+  "source_manifest_sha256": "06b14fb1006bd8a072715662543cac00b39a7ea60b58998704b1429cb8192f83",
+  "api_level": 21,
   "source_checks": {
-    "clean_unsigned_build": true,
-    "signed_build": true,
-    "signature_verification": true,
+    "activation": {
+      "passed": 20,
+      "scope": "Actual extension and panel source with mocked framework; NOT physical PDF reader proof"
+    },
     "panel": {
-      "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof",
-      "passed": 34,
-      "tests": [
-        "size cycle is Large Compact Sliver Large",
-        "full-size presets unchanged; sliver tiny",
-        "unknown hardware never auto-expands",
-        "absent hardware restores preferred full size",
-        "connecting keyboard collapses explicit full size",
-        "explicit expansion survives duplicate show/device events",
-        "new editor with physical keyboard collapses again",
-        "disconnect restores last explicitly selected size",
-        "manually selected sliver remains preferred without hardware",
-        "single grip tap never cycles or inserts",
-        "double tap cycles once on lift",
-        "long press is not double tap",
-        "drag slop triggers native capture once and cancels pending tap",
-        "cancel/multitouch does not leave pending double tap",
-        "wrong pointer cannot complete gesture",
-        "separated taps do not cycle",
-        "initial attached keyboard lays out only sliver",
-        "show keeps attached-keyboard sliver",
-        "double-tap cycle from sliver explicitly expands",
-        "duplicate show preserves explicit large override",
-        "second cycle uses exact Compact physical dimensions",
-        "third cycle returns tiny floating mode",
-        "explicit docking remains supported",
-        "sliver exits docking without stealing editor focus",
-        "editor change reapplies hardware-aware sliver",
-        "hot removal applies no-keyboard preference",
-        "hot add collapses existing compact panel",
-        "removing unrelated device does not lose remaining keyboard",
-        "late async result cannot show hidden editor",
-        "enumeration failure degrades to sliver",
-        "enumeration timeout stays bounded and does not expand",
-        "non-alphabetic device is not a full keyboard",
-        "disposed panel cannot mutate and subscriptions are removed",
-        "stale enumeration result cannot overwrite newer hardware state"
-      ]
+      "passed": 38,
+      "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof"
     },
-    "bounds_cases_passed": 13,
-    "composition_cases_passed": 11,
-    "glide_fixture": {
+    "writer": {
       "passed": 19,
-      "total": 20,
-      "known_failure": "typing ranks topping first"
+      "scope": "synthetic portable composition tests, not device acceptance"
     },
-    "synthetic_dictionary_merge": true
+    "session": {
+      "passed": 8,
+      "scope": "Mac synthetic client tests; no hardware acceptance"
+    },
+    "trail": {
+      "passed": 8,
+      "scope": "Mac visual model tests; physical smoothness untested"
+    },
+    "geometry": {
+      "passed": 13,
+      "scope": "portable bounds; test_geometry.cjs stdout; not physical drag/focus proof"
+    }
   },
-  "limitations": [
-    "Hardware/Bluetooth detection and hotplug classification untested on MateBook",
-    "Tiny panel minimum size and corner placement need physical validation",
-    "Native movement now starts after drag slop; physical drag/double-tap interplay untested",
-    "Browser/Notes input and focus after new size transitions untested",
-    "No full reboot qualification",
-    "No personal dictionary import; unfinished local importer preserved separately and excluded",
-    "Android compatibility-app input unqualified",
-    "Tap prediction/autocorrection incomplete",
-    "Panel size/position not persisted across process restart",
-    "Development HAP is signed for configured test device; browser download-to-install path untested"
+  "physical_status": "Installed in place on MateBook Fold S SPN-W52. Visual/typing checks pass as listed; full keyboard closeout incomplete.",
+  "known_open": [
+    "WPS Office 12.1.3.28090 read-only PDF popup reproduced",
+    "Dock/float visibility fails; v017 and v019 experimental fixes failed and were removed from v020",
+    "Huawei clamshell keyboard handover",
+    "private dictionary import and device restart persistence",
+    "broad human glide accuracy; known idealized typing-to-topping miss",
+    "screen-reader/hover-tooltip end-to-end qualification"
+  ],
+  "physical_checks": [
+    {
+      "test": "Synthetic Notes fixture reset",
+      "pass": true
+    },
+    {
+      "test": "Notes Large automatic glide",
+      "pass": true
+    },
+    {
+      "test": "Notes consecutive glide spacing",
+      "pass": true
+    },
+    {
+      "test": "Notes Compact consecutive glide spacing",
+      "pass": true
+    },
+    {
+      "test": "Notes punctuation spacing",
+      "pass": true
+    },
+    {
+      "test": "Icon Backspace changes exactly one character",
+      "pass": true
+    },
+    {
+      "test": "Notes Close hides",
+      "pass": true
+    },
+    {
+      "test": "Notes Close retains text",
+      "pass": true
+    },
+    {
+      "test": "Notes explicit refocus reopens",
+      "pass": true
+    },
+    {
+      "test": "Compact drag retains editor focus and stays bounded",
+      "pass": true
+    },
+    {
+      "test": "Sliver size and focus",
+      "pass": true
+    },
+    {
+      "test": "Double tap returns Large",
+      "pass": true
+    },
+    {
+      "test": "Browser final Large automatic glide",
+      "pass": true
+    },
+    {
+      "test": "Browser final consecutive spacing",
+      "pass": true
+    },
+    {
+      "test": "Browser final Compact spacing",
+      "pass": true
+    },
+    {
+      "test": "Shift icon changes next letter",
+      "pass": false,
+      "status": "invalid expectation: existing word writer correctly separated the following tapped uppercase letter"
+    },
+    {
+      "test": "Shift icon capitalizes next key and preserves separator",
+      "pass": true
+    },
+    {
+      "test": "Browser Backspace removes uppercase letter only",
+      "pass": true
+    },
+    {
+      "test": "Glide after Backspace does not double space",
+      "pass": true
+    },
+    {
+      "test": "Browser final Close hides",
+      "pass": true
+    },
+    {
+      "test": "Browser final Close retains text",
+      "pass": true
+    },
+    {
+      "test": "Browser final field tap reopens",
+      "pass": true
+    },
+    {
+      "test": "Browser optional correction verification",
+      "pass": false,
+      "status": "not verified: accessibility suggestion selector did not match; no guessed click"
+    },
+    {
+      "test": "Browser optional correction using visually verified too suggestion",
+      "pass": true,
+      "method": "keyboard-only screenshot verified current three candidates; tap middle suggestion; earlier accessibility selector unavailable"
+    },
+    {
+      "test": "Actual wider translucent trail and clear on lift",
+      "pass": true,
+      "scope": "cropped device captures; age expiry separately tested with synthetic clocks; frame rate unmeasured"
+    }
+  ],
+  "historical_physical": {
+    "version": "0.0.12",
+    "bluetooth_connect": "Luis confirmed complete hide; live window inspection agreed",
+    "bluetooth_disconnect": "Luis confirmed return after field tap; live window inspection agreed"
+  },
+  "failed_docking_attempts": [
+    "v015 changes mode but hides",
+    "v017 prevalidation approach failed physical visibility",
+    "v018 diagnostic found late framework hide after native show",
+    "v019 acknowledgement approach still failed physical visibility; both attempted changes excluded from v020"
   ],
   "privacy": {
-    "private_vocabulary_included": false,
-    "private_vocabulary_accessed_for_release": false,
-    "typing_logs": false,
-    "network_permissions": false,
-    "signing_private_keys_in_repository": false,
-    "standalone_profiles_in_repository": false,
-    "hap_contains_required_embedded_development_profile": true
+    "private_seed_accessed": false,
+    "private_words_in_source_or_hap": false,
+    "final_app_diagnostic_logging": false,
+    "captures": "cropped keyboard only, synthetic gestures"
   },
-  "sources": [
-    "https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/inputdevice-guidelines/",
-    "https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-inputdevice/"
-  ]
+  "inspector_limitation": "IME panel dump returned only an empty root. Correction was then verified using the actual cropped visual candidates and observed text replacement; accessibility/tooltip runtime qualification remains open."
 }

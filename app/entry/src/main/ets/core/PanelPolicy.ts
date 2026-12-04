@@ -6,17 +6,24 @@ export function panelDimensions(size: PanelSize): number[] {
   return size===PanelSize.Large ? [920,408] : size===PanelSize.Compact ? [600,300] : [72,44];
 }
 export class PanelPolicy {
-  size: PanelSize=PanelSize.Sliver;
+  size: PanelSize=PanelSize.Large;
   hardware: HardwareState=HardwareState.Unknown;
-  private preferred: PanelSize=PanelSize.Large;
-  private explicit: boolean=false;
-  select(size: PanelSize): void { this.size=size;this.preferred=size;this.explicit=true; }
-  editorStarted(): void { this.explicit=false;this.autoShow(); }
-  autoShow(): void {
-    if(!this.explicit) { this.size=this.hardware===HardwareState.Absent ? this.preferred : PanelSize.Sliver; }
+  private dismissed: boolean=false;
+  private hideAcknowledged: boolean=false;
+  private otherIme: boolean=false;
+  private active: boolean=false;
+  select(size: PanelSize): void { this.size=size; }
+  editorStarted(): void { this.active=true; }
+  editorStopped(): void { this.active=false; this.dismissed=false; this.hideAcknowledged=false; }
+  close(): void { this.dismissed=true;this.hideAcknowledged=false; }
+  systemHidden(): void { if(this.dismissed) { this.hideAcknowledged=true; } }
+  showRequested(): void {
+    if(this.dismissed && this.hideAcknowledged) { this.dismissed=false;this.hideAcknowledged=false; }
   }
-  hardwareChanged(state: HardwareState): void {
-    if(state===this.hardware) { return; }
-    this.hardware=state;this.explicit=false;this.autoShow();
+  otherKeyboard(present: boolean): void { this.otherIme=present; }
+  shouldShow(): boolean {
+    return this.active && !this.dismissed && !this.otherIme && this.hardware===HardwareState.Absent;
   }
+  autoShow(): void {} // Visibility never changes the user's manual size.
+  hardwareChanged(state: HardwareState): void { this.hardware=state; }
 }

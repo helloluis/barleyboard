@@ -21,21 +21,24 @@ export class FloatingPanel {
   private dragging: boolean=false;
   private alive: boolean=true;
   private changing: boolean=false;
+  private modeChanging: boolean=false;
   private docked: boolean=false;
   private ready: boolean=false;
+  private shown: boolean=false;
   private queue: Promise<void>=Promise.resolve();
   private canShow: ()=>boolean;
+  private validateEditor: ()=>Promise<boolean>;
   private displayChange: (id: number)=>void=(_id: number)=>{ this.enqueue(async()=>{ await this.layout(false); }); };
 
-  constructor(panel: inputMethodEngine.Panel,canShow: ()=>boolean) {
-    this.panel=panel;this.canShow=canShow;FloatingPanel.current=this;
+  constructor(panel: inputMethodEngine.Panel,canShow: ()=>boolean,validateEditor: ()=>Promise<boolean>) {
+    this.panel=panel;this.canShow=canShow;this.validateEditor=validateEditor;FloatingPanel.current=this;
     AppStorage.setOrCreate('panelDocked',false);
     AppStorage.setOrCreate('panelCompact',false);
     AppStorage.setOrCreate('panelSliver',true);
     AppStorage.setOrCreate('panelDragging',false);
     this.hardware=new HardwareKeyboard((state: HardwareState)=>{
-      const previous=this.policy.size;this.policy.hardwareChanged(state);
-      if(this.ready && previous!==this.policy.size) { this.enqueue(async()=>{ await this.applyMode(); }); }
+      this.policy.hardwareChanged(state);
+      if(this.ready) { this.enqueue(async()=>{ await this.syncVisibility(); }); }
     });
     display.on('change',this.displayChange);
   }
@@ -45,7 +48,7 @@ export class FloatingPanel {
       this.changing=true;this.cancel();
       try { await action(); }
       catch { AppStorage.setOrCreate('imeStatus','Keyboard panel change unavailable'); }
-      finally { this.changing=false; }
+      finally { this.changing=false;this.modeChanging=false; }
     });
     return this.queue;
   }
@@ -55,25 +58,58 @@ export class FloatingPanel {
   }
   editorStarted(): void {
     this.policy.editorStarted();
-    if(this.ready) { this.enqueue(async()=>{ await this.applyMode(); }); }
+    // inputStart binds an editor; it is not a visibility command. Hiding here
+    // makes Huawei Notes detach the newly focused editor before keyboardShow.
+    // Framework hide/stop, hardware handover and manual Close own dismissal.
+  }
+  editorStopped(): void {
+    this.policy.editorStopped();this.cancel();
+    this.enqueue(async()=>{ await this.hidePanel(); });
+  }
+  otherKeyboard(present: boolean): void {
+    this.policy.otherKeyboard(present);
+    this.enqueue(async()=>{ await this.syncVisibility(); });
+  }
+  systemHidden(): void { this.policy.systemHidden();this.enqueue(async()=>{ await this.hidePanel(); }); }
+  showRequested(): void { this.policy.showRequested(); }
+  close(): Promise<void> {
+    this.policy.close();this.cancel();
+    return this.enqueue(async()=>{ await this.hidePanel(); });
+  }
+  private async hidePanel(): Promise<void> {
+    // A redundant native hide can acknowledge after a newer keyboardShow and
+    // cancel it (observed in Huawei Notes). Never hide a panel we have not shown.
+    if(!this.shown) { return; }
+    await this.panel.hide();this.shown=false;
+  }
+  private allowed(): boolean { return this.alive && this.canShow() && this.policy.shouldShow(); }
+  private async present(): Promise<void> {
+    if(!this.allowed() || !await this.validateEditor() || !this.allowed()) {
+      await this.hidePanel();return;
+    }
+    await this.panel.show();this.shown=true;
+  }
+  private async syncVisibility(): Promise<void> {
+    if(!this.allowed()) { await this.hidePanel();return; }
+    await this.applyMode();
+    if(this.allowed()) { await this.present(); }
   }
   async show(): Promise<void> {
     // Do not show a full keyboard for a frame while device enumeration is pending.
     await this.hardware.refresh();
     await this.enqueue(async()=>{
-      if(!this.canShow()) { return; }
-      this.policy.autoShow();await this.applyMode();
-      if(this.alive && this.canShow()) { await this.panel.show(); }
+      await this.syncVisibility();
     });
   }
   private async applyMode(): Promise<void> {
     let flagChanged=false;
     if(this.policy.size===PanelSize.Sliver && this.docked) {
-      await this.panel.hide();this.panel.changeFlag(inputMethodEngine.PanelFlag.FLG_FLOATING);
+      this.modeChanging=true;
+      await this.hidePanel();this.panel.changeFlag(inputMethodEngine.PanelFlag.FLG_FLOATING);
       this.docked=false;flagChanged=true;
     }
     await this.layout(false);
-    if(flagChanged && this.canShow()) { await this.panel.show(); }
+    if(flagChanged && this.allowed()) { await this.present(); }
   }
   private async layout(initial: boolean): Promise<void> {
     const screen=display.getDefaultDisplaySync();this.density=screen.densityPixels;
@@ -120,13 +156,14 @@ export class FloatingPanel {
   cycle(): Promise<void> {
     return this.enqueue(async()=>{ this.policy.select(nextPanelSize(this.policy.size));await this.applyMode(); });
   }
-  isChangingMode(): boolean { return this.changing; }
+  isChangingMode(): boolean { return this.modeChanging; }
   toggle(): Promise<void> {
     return this.enqueue(async()=>{
-      await this.panel.hide();this.docked=!this.docked;
+      this.modeChanging=true;
+      await this.hidePanel();this.docked=!this.docked;
       this.panel.changeFlag(this.docked ? inputMethodEngine.PanelFlag.FLG_FIXED : inputMethodEngine.PanelFlag.FLG_FLOATING);
       await this.layout(false);
-      if(this.canShow()) { await this.panel.show(); }
+      if(this.allowed()) { await this.present(); }
     });
   }
   dispose(): void {

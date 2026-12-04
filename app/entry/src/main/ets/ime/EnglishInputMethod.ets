@@ -1,18 +1,25 @@
-import { InputMethodExtensionAbility, inputMethodEngine } from '@kit.IMEKit';
+import { InputMethodExtensionAbility, inputMethodEngine, inputMethod, InputMethodSubtype } from '@kit.IMEKit';
 import { Session } from './Session';
 import { Lexicon } from '../core/Lexicon';
 import { util } from '@kit.ArkTS';
 import { FloatingPanel } from './FloatingPanel';
+import { EditorActivation } from '../core/EditorActivation';
 
 export default class EnglishInputMethod extends InputMethodExtensionAbility {
   private engine: inputMethodEngine.InputMethodAbility | undefined = undefined;
   private panel: inputMethodEngine.Panel | undefined = undefined;
   private delegate: inputMethodEngine.KeyboardDelegate | undefined = undefined;
   private visible: boolean = false;
+  private activation: EditorActivation = new EditorActivation();
   private destroyed: boolean = false;
   private panelReady: boolean = false;
   private floating: FloatingPanel | undefined = undefined;
-  private stopListener: () => void = () => { this.visible=false;this.floating?.cancel();Session.detach(); };
+  private imeSetting: inputMethod.InputMethodSetting | undefined = undefined;
+  private imeListener: (property: inputMethod.InputMethodProperty, subtype: InputMethodSubtype) => void =
+    (property: inputMethod.InputMethodProperty, _subtype: InputMethodSubtype) => {
+      this.floating?.otherKeyboard(property.name !== 'dev.foldae.englishkeyboard');
+    };
+  private stopListener: () => void = () => { this.visible=false;this.activation.stop();this.floating?.editorStopped();Session.detach(); };
 
   onCreate(): void {
     this.destroyed = false;
@@ -22,25 +29,30 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
       Lexicon.ready = true;
     } catch { AppStorage.setOrCreate('imeStatus', 'English dictionary failed to load'); }
     this.engine = inputMethodEngine.getInputMethodAbility();
+    try { this.imeSetting=inputMethod.getSetting();this.imeSetting.on('imeChange',this.imeListener); } catch {}
     this.engine.on('inputStart', (_controller: inputMethodEngine.KeyboardController,
-      client: inputMethodEngine.InputClient) => { Session.attach(client);this.floating?.editorStarted(); });
+      client: inputMethodEngine.InputClient) => {
+        this.visible=false;this.activation.attach(client);
+        Session.attach(client,_controller);this.floating?.editorStarted();
+      });
     this.engine.on('inputStop', this.stopListener);
     this.engine.on('discardTypingText', () => { Session.discard(); });
     this.delegate = inputMethodEngine.getKeyboardDelegate();
     this.delegate.on('selectionChange', (_oldBegin: number, _oldEnd: number, begin: number, end: number) => { Session.selection(begin, end); });
     this.delegate.on('editorAttributeChanged', (attribute: inputMethodEngine.EditorAttribute) => { Session.attributes(attribute); });
     this.engine.on('keyboardShow', () => {
-      this.visible = true;
+      this.floating?.showRequested();
+      this.activation.showRequested();this.visible=this.activation.allows();
       if(this.panelReady) { this.floating?.show(); }
     });
     this.engine.on('keyboardHide', () => {
-      // A flag transition intentionally hides the panel; do not issue a second hide.
-      // inputStop still detaches the client if the editor actually loses focus.
+      // Preserve the physically verified docking self-hide guard, scoped only to
+      // actual flag transitions. Framework hide, inputStop and hardware hiding win.
       if (this.floating?.isChangingMode()) { return; }
-      this.visible = false;
+      this.visible = false;this.activation.hide();this.floating?.systemHidden();
       this.floating?.cancel();
       Session.commit();
-      this.panel?.hide().catch(() => {});
+
     });
     this.createPanel();
   }
@@ -55,8 +67,10 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
       });
       if (this.destroyed) { await engine.destroyPanel(panel); return; }
       this.panel = panel;
-      this.floating = new FloatingPanel(panel,()=>this.visible && !this.destroyed);
+      this.floating = new FloatingPanel(panel,()=>this.visible && this.activation.allows() && !this.destroyed,()=>this.activation.validate());
       await this.floating.initialize();
+      try { this.floating.otherKeyboard(inputMethod.getCurrentInputMethod().name !== 'dev.foldae.englishkeyboard'); } catch {}
+      if(Session.client) { this.floating.editorStarted(); }
       await panel.setUiContent('pages/Keyboard');
       this.panelReady=true;
       if(this.visible && !this.destroyed) { await this.floating.show(); }
@@ -64,9 +78,11 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
   }
 
   onDestroy(): void {
-    this.destroyed = true;this.panelReady=false;
+    this.destroyed = true;this.panelReady=false;this.activation.stop();
     this.floating?.dispose();this.floating=undefined;
     Session.detach();
+    try { this.imeSetting?.off('imeChange',this.imeListener); } catch {}
+    this.imeSetting=undefined;
     this.engine?.off('discardTypingText');
     this.delegate?.off('selectionChange');
     this.delegate?.off('editorAttributeChanged');

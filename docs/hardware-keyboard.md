@@ -1,25 +1,47 @@
-# Hardware keyboard and sliver policy (v0.0.4)
+# Yielding, Close, editor activation and three sizes
 
-This release uses the documented native `@kit.InputKit` / `inputDevice` asynchronous `getDeviceList()` and `getKeyboardType()` calls, plus `on/off("change")`. Only `ALPHABETIC_KEYBOARD` counts as a full keyboard. No Bluetooth scanning, names/addresses, key monitoring, extra permissions or diagnostic typing logs are used.
+## Fifth closeout issue: read-only PDF scrolling
 
-Huawei explicitly documents physical-keyboard detection as an input-method use case:
-- [Input device guide](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/inputdevice-guidelines/)
-- [InputDevice API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-inputdevice/)
+The actual reader is **WPS Office 12.1.3.28090**. The read-only popup was reproduced on the MateBook with a synthetic PDF and remains open. A regression using the actual v0.0.5 extension source reproduced an orphan keyboardShow being inherited by a later inputStart without its own show request. This is a demonstrated code defect, **not proof of the event sequence in Luis's PDF reader**.
 
-SDK API21 declarations and a real DevEco build confirm the interfaces are available at compile time. This does **not** prove what the MateBook reports for its Bluetooth keyboard. Physical hotplug classification is pending.
+v0.0.6 clears visibility permission on every attachment. Only a keyboardShow for the current attachment can permit display. For ordinary panel.show requests (including hardware transitions), a bounded metadata-only cursor query verifies that the current client is still responding; stale asynchronous results, errors, negative indices and a 500 ms timeout cannot authorize display. InputStop/hide/destroy revoke permission. Docking validation/acknowledgement experiments failed on hardware and were removed from v0.0.20. Dock/float may leave the panel hidden and remains an open regression. The ordinary popup guard is retained; do not report the mode-transition experiments as a fix. App focus, display changes and hardware enumeration cannot manufacture it. No PDF contents, surrounding text, placeholder, app name or document path are read by this activation check.
 
-Enumeration precedes panel showing; failure/500ms timeout defaults to a sliver, preventing full-size flashing while awaiting detection. Stale query results are discarded. A physical-keyboard arrival collapses the panel; a disconnect restores the last explicitly selected size. Same-state events do not override manual expansion. New editors reset that expansion while hardware is present. Preferences currently last only for the extension session.
+The SDK has no universal readOnly/isEditable flag on EditorAttribute. A healthy attached client plus a framework show request is the available contract, not independent proof that every app uses it correctly. If the reader keeps a healthy hidden editor and explicitly requests the keyboard while scrolling, this guard alone cannot distinguish that from a genuine editable field. Inspect the real reader's content-free lifecycle sequence after reconnection; do not block all PDFs, PATTERN_NULL, search, numeric fields or annotations to hide the symptom.
 
-The dedicated grip classifies a second short tap within 350ms/24vp as one size cycle. Motion >=8vp starts native `Panel.startMoving()` while the pointer is down. Movement, cancellations, multi-touch and long presses cancel double-tap recognition. Native movement is deliberately deferred until movement starts so it cannot swallow the second tap. This revised gesture/native-window interaction needs physical validation; mocked tests do not establish it.
+New Mac evidence: 16 extension/controller lifecycle tests pass, including simulated search, annotation and fillable numeric-form clients. The earlier 76 composition/session/panel/bounds checks pass again. v0.0.5 and its 76-check report remain historical; this is a separate v0.0.6 artifact.
 
-## Hardware acceptance on reconnect
+Physical PDF acceptance, using a synthetic document in the **actual reader**:
 
-Keep the built-in keyboard available. Use blank synthetic Browser and Notes fields:
-1. Connect the Bluetooth keyboard; focus each editor. Only the sliver should open; physical typing should retain focus.
-2. Double-tap: Sliver → Large → Compact → Sliver; one cycle per double-tap. Single tap must not type or expand. Full sizes remain 1794×795 / 1170×585 pixels at the verified 1.95 density; sliver is ~140×85 pixels.
-3. Drag each mode, including screen edges. No word insertion, unintended cycle or focus loss.
-4. Glide `hello world`; verify automatic entry, alternatives, spaces, punctuation and backspace. Resize/reopen and repeat in the other editor.
-5. Connect/disconnect the physical keyboard while visible. Check dock → hardware arrival → floating sliver; explicit expansion stays until another editor starts.
-6. Verify lock/unlock and extension restart separately. No restart success is claimed here.
+- Record reader name/version and the active keyboard. No guessed reader identity.
+- Scroll/zoom/select/copy read-only text with no focused editor: no Barleyboard panel. Repeat after closing search and after leaving an annotation/form field, and after returning from Browser/Notes.
+- Search text, annotation text and fillable forms must still open and accept input when the reader supports them. Close those editors and return to scrolling: panel disappears without resurrection.
+- Repeat with Bluetooth connected, then disconnected, and in clamshell mode. Preserve the fallback keyboard. Inspect event names, session generations, probe success/failure and request timing only; no document/text contents in logs or screenshots.
+- A malformed/stale-client result must hide conservatively; verify recovery through a fresh legitimate editing session. Do not claim the PDF issue closed until these real-reader tests pass.
 
-If the system rejects the tiny panel dimensions, misclassifies hardware, or cannot start native movement from a Move event, preserve evidence and reassess; do not force system permissions or silently shrink full sizes. Existing v0.0.3 artifact remains available locally for controlled recovery, subject to normal OS version/signing rules. Do not uninstall app data to downgrade.
+Reference: [Huawei attachment options](https://developer.huawei.com/consumer/en/doc/harmonyos-references/capi-inputmethod-attach-options-capi-h/) distinguishes attaching an input connection from requesting visible keyboard UI. Our implementation uses the installed API21 IMEKit attachment/show lifecycle and InputClient cursor API, not an invented ArkTS showKeyboard property.
+
+The December 4 requirement supersedes v0.0.4's automatic sliver policy: **hide completely while another keyboard is present**. Large, Compact and Sliver remain manual choices. No other keyboard is disabled, switched or modified.
+
+Hardware detection uses native inputDevice.getDeviceList(), getKeyboardType() and on/off('change'). An alphabetic keyboard blocks panel showing, including after an explicit size selection. Unknown/failed detection also hides conservatively; refresh is bounded at 500 ms. No Bluetooth scan permission, device names, key monitoring or private text logging. Physical connect/hide and disconnect/refocus were confirmed on v0.0.12. Physical keyboard typing and clamshell transitions remain separate checks.
+
+Native IME handover uses inputMethod.getSetting().on('imeChange') and current-method inspection. The extension explicitly hides on inputStop; keyboardHide handles system visibility requests. The prior physical docking self-hide fix is preserved but narrowed to actual flag transitions; hardware/other-IME policy and inputStop still prevent re-show. **No public API reviewed here proves visibility of Huawei's special clamshell keyboard while Barleyboard remains the selected IME.** If Huawei does not deliver normal handover events, that path remains unresolved. Do not infer another keyboard's visibility from fold angle alone.
+
+Close is inside the Dock menu. It hides only our panel, finalizes current composition without deleting text, and latches dismissal for the current input session. Duplicate show/start/display events do not release the latch. A genuine inputStop followed by a fresh editor session permits reopening when no other keyboard is present. The app's normal system keyboard chooser remains available. These routes pass mocked lifecycle checks; actual focus retention/reopen is a mandatory hardware gate.
+
+Glide spacing classifies at most one character on either side of the cursor, transiently, only in ordinary TEXT/PATTERN_NULL fields. It stores/logs neither character. Repeated identical editor attributes no longer discard composition. Each new word finalizes the previous preview; optional alternatives only address the owned preview. Password/special-field taps never retrieve surrounding text. No personal dictionary is included.
+
+## Required physical closeout, Browser AND native Notes
+
+Use blank synthetic documents, keeping the built-in keyboard available:
+
+1. Verify installed version first; consult the current verification report rather than assuming a historical version. Install the signed candidate in place with the same bundle/signer and no data removal.
+2. Glide 20 consecutive words; confirm one separator per boundary. Include punctuation, explicit space, newline, correction, backspace, caret movement and rapid metadata/focus changes. Confirm no lost/replaced words or duplicated commits.
+3. While visible, connect Bluetooth: the entire panel must disappear, not become a sliver. Physical typing must retain focus. Repeat disconnect/reconnect, editor switches and unrelated device removal. Record classification/events only, never actual typed text.
+4. Fold into clamshell and display Huawei's keyboard: Barleyboard must disappear. Test returning, changing editors and native keyboard selection. If documented signals are absent, record that concrete gap and reassess; no screen scraping or permission bypass.
+5. Dock → Close: preserve text/caret, no immediate resurrection from duplicate events. Leave the editor, return and reopen normally. Repeat floating and both full sizes; test system chooser recovery. No input injection into unrelated documents.
+6. With other keyboards absent, double-tap Large → Compact → Sliver → Large; drag all sizes, screen edges and dock/undock. Preserve focus/glide entry. Verify menu fitting in Compact and no drag/glide leakage.
+7. Separately complete extension/reopen persistence and the unfinished private importer, using synthetic vocabulary first. The private 1,901-entry seed stays excluded from source, packages, logs and screenshots. Inspect uncertain writes before resuming. No device reboot or import success is claimed here.
+
+Do not close this task on source tests. After two identical failures reassess; after three approaches require materially new evidence. Preserve installed data and the built-in fallback. Previous artifacts remain available for controlled recovery under normal version/signing rules; never uninstall to force a downgrade.
+
+Sources: [Huawei IME engine](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-inputmethodengine/), [input method management](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-inputmethod/), [input devices](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-inputdevice/). API 21 declarations and real DevEco compilation establish API availability, not vendor event delivery.

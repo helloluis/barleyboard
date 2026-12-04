@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0
- * Ephemeral composition only. Never reads editor text or stores/logs vocabulary.
+ * Ephemeral composition only. Receives boundary booleans; never stores/logs vocabulary.
  */
 export interface WordPort {
   cursor(): Promise<number>;
+  separatorNeeded(): Promise<boolean | undefined>;
+  separatorAfter(): Promise<boolean>;
   preview(text: string): Promise<void>;
   finish(): Promise<void>;
   insert(text: string): Promise<void>;
@@ -13,6 +15,7 @@ export class WordWriter {
   private expected: number = -1;
   private previewOwned: boolean = false;
   private prefix: string = '';
+  private suffix: string = '';
   private previewStart: number = -1;
   private separator: boolean = false;
   private busy: boolean = false;
@@ -20,7 +23,7 @@ export class WordWriter {
   constructor(private port: WordPort, private supportsPreview: boolean) {}
 
   invalidate(): void {
-    this.expected = -1; this.previewOwned = false; this.prefix = ''; this.previewStart = -1; this.separator = false;
+    this.expected = -1; this.previewOwned = false; this.prefix = ''; this.suffix = ''; this.previewStart = -1; this.separator = false;
   }
   selection(begin: number, end: number): void {
     if (!this.busy && (begin !== end || end !== this.expected)) { this.invalidate(); }
@@ -32,7 +35,10 @@ export class WordWriter {
     return cursor;
   }
   private async finish(): Promise<void> {
-    if (this.previewOwned) { await this.port.finish(); this.previewOwned = false; }
+    // Finalize any prior preview from this active client, even after metadata
+    // invalidated replacement ownership. Otherwise the next glide may replace it.
+    if (this.supportsPreview) { await this.port.finish(); }
+    this.previewOwned = false;
   }
   async word(word: string, gesture: number): Promise<void> {
     if (gesture <= this.lastGesture || !/^[a-z]{1,32}$/.test(word)) { return; }
@@ -41,11 +47,15 @@ export class WordWriter {
     try {
       const start = await this.check(); await this.finish();
       this.previewStart = start;
-      this.prefix = this.separator ? ' ' : '';
+      // Read only a boundary classification after finalizing composition. This survives
+      // stale cursor metadata, editor reattachment and caret movement without guessing.
+      const boundary = await this.port.separatorNeeded();
+      this.prefix = (boundary ?? this.separator) ? ' ' : '';
+      this.suffix = await this.port.separatorAfter() ? ' ' : '';
       if (this.supportsPreview) {
-        await this.port.preview(this.prefix + word); this.previewOwned = true;
-      } else { await this.port.insert(this.prefix + word); }
-      this.separator = true; this.expected = start + this.prefix.length + word.length;
+        await this.port.preview(this.prefix + word + this.suffix); this.previewOwned = true;
+      } else { await this.port.insert(this.prefix + word + this.suffix); }
+      this.separator = true; this.expected = start + this.prefix.length + word.length + this.suffix.length;
     } catch (error) { this.invalidate(); throw error; }
     finally { this.busy = false; }
   }
@@ -55,8 +65,8 @@ export class WordWriter {
       await this.check();
       if (!this.previewOwned || !/^[a-z]{1,32}$/.test(word)) { return; }
       // -1/-1 addresses only the platform's active preview, never a guessed text range.
-      await this.port.preview(this.prefix + word);
-      this.expected = this.previewStart + this.prefix.length + word.length;
+      await this.port.preview(this.prefix + word + this.suffix);
+      this.expected = this.previewStart + this.prefix.length + word.length + this.suffix.length;
     } catch (error) { this.invalidate(); throw error; }
     finally { this.busy = false; }
   }

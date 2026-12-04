@@ -4,6 +4,7 @@ import { Point, squared, Candidate } from '../core/Glide';
 import { FloatingPanel } from '../ime/FloatingPanel';
 import { PanelSize } from '../core/PanelPolicy';
 import { GripGesture, GripAction } from '../core/GripGesture';
+import { GlideTrail, TrailSegment } from '../core/GlideTrail';
 
 @Entry
 @Component
@@ -22,6 +23,9 @@ struct Keyboard {
   @State symbols: boolean = false;
   @State choices: string[] = [];
   private canvas: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
+  private trailCanvas: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
+  private trail: GlideTrail = new GlideTrail();
+  private trailTimer: number = -1;
   private points: Point[] = [];
   private gestureGeneration: number = -1;
   private pointer: number = -1;
@@ -30,6 +34,28 @@ struct Keyboard {
 
   private clear(): void {
     this.points = []; this.choices = []; this.gestureGeneration = -1;
+    this.clearTrail();
+  }
+
+  aboutToDisappear(): void { this.clear(); }
+  private clearTrail(): void {
+    if(this.trailTimer>=0) { clearTimeout(this.trailTimer);this.trailTimer=-1; }
+    this.trail.clear();this.trailCanvas.clearRect(0,0,this.trailCanvas.width,this.trailCanvas.height);
+  }
+  private paintTrail(): void {
+    const c=this.trailCanvas;c.clearRect(0,0,c.width,c.height);
+    if(!this.glideAllowed || this.symbols || this.sliver) { return; }
+    const sx=c.width/1000,sy=c.height/390;
+    const segments=this.trail.segments(Date.now());
+    c.strokeStyle='#A8C3B1';c.lineWidth=vp2px(this.compact ? 18 : 20);c.lineCap='round';c.lineJoin='round';
+    segments.forEach((segment: TrailSegment)=>{
+      c.globalAlpha=segment.alpha;c.beginPath();c.moveTo(segment.from.x*sx,segment.from.y*sy);
+      c.lineTo(segment.to.x*sx,segment.to.y*sy);c.stroke();
+    });
+    c.globalAlpha=1;
+    if(segments.length>0 && this.trailTimer<0) {
+      this.trailTimer=setTimeout(()=>{this.trailTimer=-1;this.paintTrail();},33);
+    }
   }
 
   private rounded(x: number,y: number,w: number,h: number,r: number): void {
@@ -61,12 +87,18 @@ struct Keyboard {
     c.fillText('⇧',75*sx,318*sy);
     c.fillStyle='#293238';this.rounded(856*sx,266*sy,138*sx,108*sy,8);
     c.fillStyle='#F1F0EB';c.fillText('⌫',925*sx,318*sy);
-    if(this.points.length>1 && this.glideAllowed && !this.symbols) {
-      c.beginPath();c.strokeStyle='#A8C3B1';c.lineWidth=3;c.lineCap='round';
-      c.moveTo(this.points[0].x*sx,this.points[0].y*sy);
-      for(let i=1;i<this.points.length;i++) { c.lineTo(this.points[i].x*sx,this.points[i].y*sy); }
-      c.stroke();
-    }
+  }
+
+  @Builder
+  actionIcon(icon: Resource, label: string, selected: boolean, action: () => void) {
+    Button({ type: ButtonType.Normal }) {
+      Image(icon).width(28).height(28).draggable(false)
+    }.width(52).height(this.compact ? 48 : 56).borderRadius(10)
+      .backgroundColor(selected ? '#35473D' : '#293238')
+      .border({ width: selected ? 1.5 : 0, color: '#A8C3B1' })
+      .accessibilityText(label).accessibilitySelected(selected)
+      .bindTips(label, { appearingTime: 600, disappearingTime: 150 })
+      .onClick(action)
   }
 
   private drag(event: TouchEvent): void {
@@ -115,6 +147,7 @@ struct Keyboard {
       if (this.points.length >= 1024) { this.clear();this.paint();return; }
       if (squared(this.points[this.points.length-1],point)>25) { this.points.push(point); }
     }
+    if(event.type!==TouchType.Up) { this.trail.add(point.x,point.y,Date.now());this.paintTrail(); }
     if (event.type === TouchType.Up && this.points.length > 0) {
       const start = this.points[0];
       const moved = this.points.some((p: Point) => squared(start,p)>900);
@@ -140,9 +173,9 @@ struct Keyboard {
         }
         else { this.choices = []; this.status = 'No confident match — try a clearer glide'; }
       }
-      this.points=[]; this.gestureGeneration = -1;
+      this.points=[]; this.gestureGeneration = -1;this.clearTrail();
     }
-    this.paint();
+    if(event.type===TouchType.Up) { this.paint(); }
   }
 
   build() {
@@ -167,43 +200,63 @@ struct Keyboard {
               })
           })
         }.layoutWeight(1).height(this.compact ? 48 : 56)
-        Button(this.docked ? 'Float' : 'Dock').height(this.compact ? 48 : 56).width(84).fontSize(20)
-          .backgroundColor('#293238').fontColor('#F1F0EB').borderRadius(10)
-          .onClick(() => { this.sizeMenuVisible=!this.sizeMenuVisible; }).id('foldae-dock')
+        this.actionIcon($r('app.media.action_controls'),'Keyboard controls',this.sizeMenuVisible,()=>{
+          this.sizeMenuVisible=!this.sizeMenuVisible;
+        })
 
       }.width('100%')
-      Canvas(this.canvas).width('100%').layoutWeight(1)
-        .onReady(() => { this.paint(); })
-        .onAreaChange(() => { this.clear();this.paint(); })
-        .onTouch((event: TouchEvent) => { this.touch(event); })
+      Stack() {
+        Canvas(this.canvas).width('100%').height('100%')
+          .onReady(() => { this.paint(); })
+          .onAreaChange(() => { this.clear();this.paint(); })
+          .onTouch((event: TouchEvent) => { this.touch(event); })
+        // Semantic hit targets over the two canvas-drawn action glyphs.
+        Button({ type: ButtonType.Normal }).width('13.8%').height('27.7%')
+          .position({ x: '0.6%', y: '68.2%' }).backgroundColor(Color.Transparent)
+          .accessibilityText('Shift').accessibilitySelected(this.shifted)
+          .bindTips('Shift', { appearingTime: 600 })
+          .onClick(()=>{ this.clear();this.shifted=!this.shifted;this.paint(); })
+        Button({ type: ButtonType.Normal }).width('13.8%').height('27.7%')
+          .position({ x: '85.6%', y: '68.2%' }).backgroundColor(Color.Transparent)
+          .accessibilityText('Backspace').bindTips('Backspace', { appearingTime: 600 })
+          .onClick(()=>{ this.clear();Session.backspace(); })
+        // Component opacity caps overlapping strokes, preventing an opaque knot.
+        Canvas(this.trailCanvas).width('100%').height('100%').opacity(0.26)
+          .hitTestBehavior(HitTestMode.Transparent).accessibilityLevel('no')
+      }.width('100%').layoutWeight(1)
       Row({ space: 6 }) {
-        Button(this.symbols ? 'ABC' : '?123').width(76).height(this.compact ? 48 : 56).fontSize(20)
-          .backgroundColor('#293238').fontColor('#F1F0EB').borderRadius(10)
-          .onClick(() => { this.clear();this.symbols=!this.symbols;this.paint(); })
+        this.actionIcon(this.symbols ? $r('app.media.action_letters') : $r('app.media.action_symbols'),
+          this.symbols ? 'Letter keys' : 'Number and symbol keys',this.symbols,()=>{
+            this.clear();this.symbols=!this.symbols;this.paint();
+          })
         Button(',').width(52).height(this.compact ? 48 : 56).fontSize(28).backgroundColor('#293238').fontColor('#F1F0EB').borderRadius(10)
           .onClick(() => { this.clear();Session.insert(','); })
-        Button('English (US)').layoutWeight(1).height(this.compact ? 48 : 56).fontSize(20).backgroundColor('#343D43').fontColor('#F1F0EB').borderRadius(10)
+        Button({ type: ButtonType.Normal }) {
+          Image($r('app.media.action_space')).width(32).height(32).draggable(false)
+        }.layoutWeight(1).height(this.compact ? 48 : 56).backgroundColor('#343D43').borderRadius(10)
+          .accessibilityText('Space').bindTips('Space', { appearingTime: 600 })
           .onClick(() => { this.clear();Session.insert(' '); })
         Button('.').width(52).height(this.compact ? 48 : 56).fontSize(28).backgroundColor('#293238').fontColor('#F1F0EB').borderRadius(10)
           .onClick(() => { this.clear();Session.insert('.'); })
-        Button('↵').width(76).height(this.compact ? 48 : 56).fontSize(30).backgroundColor('#A8C3B1').fontColor('#18251D').borderRadius(10)
-          .onClick(() => { this.clear();Session.insert('\n'); })
+        this.actionIcon($r('app.media.action_enter'),'Enter',false,()=>{ this.clear();Session.insert('\n'); })
       }.width('100%')
     }.width('100%').height('100%').padding(this.compact ? 8 : 12).backgroundColor('#1C2226').borderRadius(18).clip(true)
     if(this.sizeMenuVisible) {
       // Keep the menu inside the IME panel: no secondary window or editor focus request.
-      Column({ space: 4 }) {
-        Button('Large').onClick(() => { this.sizeMenuVisible=false;FloatingPanel.current?.setSize(PanelSize.Large); })
-          .width('100%').height(48).fontSize(22).backgroundColor('#343D43').fontColor('#F1F0EB')
-        Button('Compact').onClick(() => { this.sizeMenuVisible=false;FloatingPanel.current?.setSize(PanelSize.Compact); })
-          .width('100%').height(48).fontSize(22).backgroundColor('#343D43').fontColor('#F1F0EB')
-        Button('Sliver').onClick(() => { this.sizeMenuVisible=false;FloatingPanel.current?.setSize(PanelSize.Sliver); })
-          .width('100%').height(48).fontSize(22).backgroundColor('#343D43').fontColor('#F1F0EB')
-        Button(this.docked ? 'Float keyboard' : 'Dock keyboard').onClick(() => {
+      Row({ space: 6 }) {
+        this.actionIcon($r('app.media.action_large'),'Large keyboard',!this.compact,()=>{ this.sizeMenuVisible=false;FloatingPanel.current?.setSize(PanelSize.Large); })
+        this.actionIcon($r('app.media.action_compact'),'Compact keyboard',this.compact,()=>{ this.sizeMenuVisible=false;FloatingPanel.current?.setSize(PanelSize.Compact); })
+        this.actionIcon($r('app.media.action_sliver'),'Sliver keyboard',false,()=>{ this.sizeMenuVisible=false;FloatingPanel.current?.setSize(PanelSize.Sliver); })
+        this.actionIcon($r('app.media.action_close'),'Close keyboard',false,()=>{
+          this.sizeMenuVisible=false;this.clear();
+          FloatingPanel.current?.close();Session.close();
+        })
+        this.actionIcon(this.docked ? $r('app.media.action_float') : $r('app.media.action_dock'),
+          this.docked ? 'Float keyboard' : 'Dock keyboard',this.docked,()=>{
           this.sizeMenuVisible=false;this.clear();FloatingPanel.current?.toggle();
-        }).width('100%').height(48).fontSize(22).backgroundColor('#343D43').fontColor('#F1F0EB')
-      }.padding(8).width(208).borderRadius(12).backgroundColor('#252E33')
-        .margin({ top: this.compact ? 60 : 74, right: this.compact ? 8 : 12 })
+        })
+      }.padding(8).borderRadius(12).backgroundColor('#252E33')
+        .margin({ top: this.compact ? 58 : 74, right: this.compact ? 8 : 12 })
     }
     }
     }.width('100%').height('100%')
