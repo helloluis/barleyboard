@@ -2,6 +2,8 @@ import { Session } from '../ime/Session';
 import { Lexicon } from '../core/Lexicon';
 import { Point, squared, Candidate } from '../core/Glide';
 import { FloatingPanel } from '../ime/FloatingPanel';
+import { PanelSize } from '../core/PanelPolicy';
+import { GripGesture, GripAction } from '../core/GripGesture';
 
 @Entry
 @Component
@@ -13,6 +15,7 @@ struct Keyboard {
   @StorageLink('imeStatus') status: string = 'Glide and lift to enter a word';
   @StorageLink('panelDocked') docked: boolean = false;
   @StorageLink('panelDragging') @Watch('clear') dragging: boolean = false;
+  @StorageLink('panelSliver') @Watch('modeChanged') sliver: boolean = true;
   @StorageLink('panelCompact') @Watch('repaint') compact: boolean = false;
   @State sizeMenuVisible: boolean = false;
   @State shifted: boolean = false;
@@ -22,7 +25,7 @@ struct Keyboard {
   private points: Point[] = [];
   private gestureGeneration: number = -1;
   private pointer: number = -1;
-  private dragPointer: number = -1;
+  private gripGesture: GripGesture = new GripGesture();
   private symbolKeys: string = '1234567890@#$%&*()-!?/;:"+';
 
   private clear(): void {
@@ -38,6 +41,7 @@ struct Keyboard {
   }
 
   private repaint(): void { this.clear();this.paint(); }
+  private modeChanged(): void { this.sizeMenuVisible=false;this.clear();this.gripGesture.cancel();this.paint(); }
 
   private paint(): void {
     const c = this.canvas;
@@ -67,18 +71,36 @@ struct Keyboard {
 
   private drag(event: TouchEvent): void {
     event.stopPropagation();
-    const t=event.changedTouches[0];
     if(event.type===TouchType.Cancel || event.touches.length>1) {
-      this.dragPointer=-1;FloatingPanel.current?.cancel();return;
+      this.gripGesture.cancel();FloatingPanel.current?.cancel();return;
     }
-    if(!t) { return; }
+    const t=event.changedTouches[0];if(!t) { return; }
     if(event.type===TouchType.Down) {
-      this.clear();this.paint();this.dragPointer=t.id;
-      FloatingPanel.current?.begin(t.displayX,t.displayY,t.windowX,t.windowY);
-    } else if(t.id===this.dragPointer) {
+      this.clear();this.paint();this.sizeMenuVisible=false;
+      this.gripGesture.down(t.id,t.displayX,t.displayY,Date.now());
+    } else if(event.type===TouchType.Move) {
+      if(this.gripGesture.move(t.id,t.displayX,t.displayY)===GripAction.StartDrag) {
+        // Defer native capture until movement exceeds slop, preserving tap/double-tap delivery.
+        FloatingPanel.current?.begin(t.displayX,t.displayY,t.windowX,t.windowY);
+      }
       FloatingPanel.current?.move(t.displayX,t.displayY,t.windowX,t.windowY);
-      if(event.type===TouchType.Up) { this.dragPointer=-1;FloatingPanel.current?.end(); }
+    } else if(event.type===TouchType.Up) {
+      const action=this.gripGesture.up(t.id,t.displayX,t.displayY,Date.now());
+      FloatingPanel.current?.end();
+      if(action===GripAction.Cycle) { FloatingPanel.current?.cycle(); }
     }
+  }
+
+  @Builder
+  gripHandle() {
+    Column({ space: 5 }) {
+      ForEach([0,1,2], (_row: number) => {
+        Row({ space: 5 }) { Circle().width(4).height(4).fill('#BBC4C7');Circle().width(4).height(4).fill('#BBC4C7') }
+      })
+    }.width(this.sliver ? 72 : 52).height(this.sliver ? 44 : (this.compact ? 48 : 56))
+      .justifyContent(FlexAlign.Center).backgroundColor('#252E33').borderRadius(this.sliver ? 22 : 10)
+      .hitTestBehavior(HitTestMode.Block).onTouch((e: TouchEvent) => { this.drag(e); })
+      .accessibilityText('Drag keyboard; double-tap to cycle Large, Compact, Sliver').id('foldae-drag-handle')
   }
 
   private touch(event: TouchEvent): void {
@@ -125,15 +147,12 @@ struct Keyboard {
 
   build() {
     Stack({ alignContent: Alignment.TopEnd }) {
+    if(this.sliver) {
+      this.gripHandle()
+    } else {
     Column({ space: this.compact ? 4 : 6 }) {
       Row({ space: 6 }) {
-        Column({ space: 5 }) {
-          ForEach([0,1,2], (_row: number) => {
-            Row({ space: 5 }) { Circle().width(4).height(4).fill('#BBC4C7');Circle().width(4).height(4).fill('#BBC4C7') }
-          })
-        }.width(52).height(this.compact ? 48 : 56).justifyContent(FlexAlign.Center)
-          .backgroundColor('#252E33').borderRadius(10).hitTestBehavior(HitTestMode.Block)
-          .onTouch((e: TouchEvent) => { this.drag(e); }).accessibilityText('Move keyboard').id('foldae-drag-handle')
+        this.gripHandle()
         Row({ space: 4 }) {
           if(this.choices.length===0) {
             Text(this.status==='Glide and lift to enter a word' ? 'English' : this.status)
@@ -174,15 +193,18 @@ struct Keyboard {
     if(this.sizeMenuVisible) {
       // Keep the menu inside the IME panel: no secondary window or editor focus request.
       Column({ space: 4 }) {
-        Button('Large').onClick(() => { this.sizeMenuVisible=false;FloatingPanel.current?.setCompact(false); })
+        Button('Large').onClick(() => { this.sizeMenuVisible=false;FloatingPanel.current?.setSize(PanelSize.Large); })
           .width('100%').height(48).fontSize(22).backgroundColor('#343D43').fontColor('#F1F0EB')
-        Button('Compact').onClick(() => { this.sizeMenuVisible=false;FloatingPanel.current?.setCompact(true); })
+        Button('Compact').onClick(() => { this.sizeMenuVisible=false;FloatingPanel.current?.setSize(PanelSize.Compact); })
+          .width('100%').height(48).fontSize(22).backgroundColor('#343D43').fontColor('#F1F0EB')
+        Button('Sliver').onClick(() => { this.sizeMenuVisible=false;FloatingPanel.current?.setSize(PanelSize.Sliver); })
           .width('100%').height(48).fontSize(22).backgroundColor('#343D43').fontColor('#F1F0EB')
         Button(this.docked ? 'Float keyboard' : 'Dock keyboard').onClick(() => {
           this.sizeMenuVisible=false;this.clear();FloatingPanel.current?.toggle();
         }).width('100%').height(48).fontSize(22).backgroundColor('#343D43').fontColor('#F1F0EB')
       }.padding(8).width(208).borderRadius(12).backgroundColor('#252E33')
         .margin({ top: this.compact ? 60 : 74, right: this.compact ? 8 : 12 })
+    }
     }
     }.width('100%').height('100%')
   }

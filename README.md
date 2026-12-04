@@ -2,7 +2,11 @@
 
 An experimental **native HarmonyOS English keyboard** for large touch displays. It uses InputMethodExtensionAbility/IMEKit, an offline English dictionary and a portable glide recognizer. It is a HarmonyOS **HAP**, not an Android APK.
 
-Version **0.0.3**. Use **Dock → Compact/Large** to change floating size, or **Dock → Dock keyboard** for optional docking. Drag only the six-dot grip.
+Version **0.0.4** (built and tested off-device; physical-device validation pending). **Double-tap the dotted grip** to cycle Large → Compact → Sliver → Large. Drag the grip to move the panel. The Dock menu also offers sizes and optional docking.
+
+When a full hardware keyboard is detected, a new editor opens only the tiny corner sliver. Double-tap to expand deliberately. Unknown/unavailable hardware detection also defaults to the sliver. Explicit expansion lasts for the current editor; opening another editor restores hardware-aware behavior.
+
+[Download the signed v0.0.4 HAP](https://github.com/helloluis/barleyboard/releases/download/v0.0.4/barleyboard-0.0.4.hap) (development/test-device build; device installation and new behavior remain untested). SHA-256: `44ead10e2e1ce1db2d2a44d98618f2330fb0c285b8537cc40062c4a5721e3ff2`.
 
 The dark visual approach is inspired by [FlorisBoard](https://github.com/florisboard/florisboard). This is an independent ArkUI implementation, not an official FlorisBoard release or a complete port. No FlorisBoard logos, icons, fonts, theme assets or recognizer code are bundled.
 
@@ -10,14 +14,14 @@ The dark visual approach is inspired by [FlorisBoard](https://github.com/florisb
 
 ![Barleyboard Compact on MateBook](docs/compact-device.jpeg)
 
-*Actual MateBook screenshots of an authored local synthetic test page. No personal typing, accounts or unrelated windows are shown. [Source-derived layout illustration](docs/layout.svg).*
+*Historical v0.0.3 MateBook screenshots of an authored local synthetic test page, not v0.0.4 runtime evidence. No personal typing, accounts or unrelated windows are shown. [Source-derived layout illustration](docs/layout.svg).*
 
 ## Features
 
 - Floating panel by default; optional docking through the native IME panel API.
 - Dedicated dotted grip, separate from word-swiping. Native `Panel.startMoving()` keeps movement with the system window manager.
 - One brand-free header: grip, suggestions and Dock menu. Large 920×408 vp and Compact 600×300 vp; Compact is 65% as wide, with extra height retained for legibility.
-- Larger key labels: 32 vp in Large, 28 vp in Compact. Suggestions: 24/22 vp. The Dock menu contains both sizes and optional docking.
+- Larger key labels: 32 vp in Large, 28 vp in Compact. Suggestions: 24/22 vp. The Dock menu contains all three sizes and optional docking. Sliver is a grip-only 72×44 vp pill, initially at the lower-right visible corner.
 - Glide and lift to insert the highest-ranked plausible dictionary word.
 - Optional alternatives replace only the owned native preview range. When preview is unavailable, replacement is disabled rather than guessing what text to delete.
 - Spaces, punctuation and backspace preserve composition ownership; cursor movement invalidates stale alternatives.
@@ -26,7 +30,9 @@ The dark visual approach is inspired by [FlorisBoard](https://github.com/florisb
 
 ## Status and limitations
 
-Physical Huawei MateBook Fold S checks for this release cover both size presets in native Browser and Notes: automatic entry, optional corrections, spacing, punctuation, backspace, dragging with retained editor focus, and bounded screen-edge movement. Browser docking/undocking also preserves visibility and supports typing. These are controlled synthetic UI-injection checks, not broad human-accuracy or full reboot qualification.
+**v0.0.4:** 34 synthetic panel/gesture/controller checks pass on the Mac, using the actual policy/controller sources with mocked native boundaries. The signed HAP builds and preserves its signing identity. Hardware detection, delayed native drag capture, double-tap, physical editor focus, and Bluetooth connect/disconnect are **UNTESTED on the MateBook**. No device was connected during this release.
+
+**Historical v0.0.3** physical Huawei MateBook Fold S checks cover both size presets in native Browser and Notes: automatic entry, optional corrections, spacing, punctuation, backspace, dragging with retained editor focus, and bounded screen-edge movement. Browser docking/undocking also preserves visibility and supports typing. These are controlled synthetic UI-injection checks, not broad human-accuracy or full reboot qualification.
 
 The original per-event movement and external-popup attempts failed on hardware. The release uses the public native movement API and an in-panel size menu. A duplicate-hide race during docking was reproduced and corrected.
 
@@ -42,6 +48,7 @@ Prerequisites: DevEco Studio 6.0.1 with HarmonyOS SDK/API21 and its normal Java/
 
 ```sh
 python3 build.py
+node test_panel.cjs
 node test_geometry.cjs
 node test_writer.cjs
 node test_core.cjs
@@ -49,7 +56,7 @@ node test_core.cjs
 
 `build.py` copies `build-profile.template.json5` to the ignored `app/build-profile.json5` if absent and builds the unsigned HAP. The public corpus is included, so downloading a separate dictionary or personal messages is unnecessary. The dictionary checksum/provenance is in `dictionary-provenance.json` and packaged source notices.
 
-For hardware deployment, open `app` in DevEco Studio and configure **your own** legitimate Huawei developer signing/profile for your device. The installed author's development profile and signed HAP are deliberately not distributed. Trust, account agreements and system keyboard selection remain user decisions. Do not commit the generated signing configuration.
+For hardware deployment, open `app` in DevEco Studio and configure **your own** legitimate Huawei developer signing/profile for your device. Signing credentials and standalone provisioning profiles are not distributed in this repository. A separately hosted signed development HAP is device-bound to the author’s configured test device; it is not a generally installable production release. Trust, account agreements and system keyboard selection remain user decisions. Do not commit the generated signing configuration.
 
 The bundle remains `dev.foldae.englishkeyboard` for signing/update continuity; Barleyboard is the public/app display name. The keyboard itself intentionally has no brand heading.
 
@@ -57,7 +64,7 @@ Then build the signed HAP normally, install using DevEco or `hdc -t <your-device
 
 ## Source/build correspondence
 
-Each build embeds `resources/rawfile/source-manifest.json`: SHA-256 hashes of selected application source and public resources, excluding the manifest itself and all signing configuration. `VERIFICATION.json` records the tested signed artifact digest and this manifest digest. Match the manifest to the files in the tagged source commit. Signing credentials, device identifiers and proprietary SDK binaries are not included. This is source correspondence evidence, not a claim of bit-for-bit reproducible Huawei signatures.
+Each build embeds `resources/rawfile/source-manifest.json`: SHA-256 hashes of selected application source and public resources, excluding the manifest itself and all signing configuration. `VERIFICATION.json` records the current off-device checks and signed artifact digest; `docs/verification-v0.0.3.json` preserves historical device results. The report also records the manifest digest. Match the manifest to the files in the tagged source commit. The source tree excludes signing credentials, device identifiers and proprietary SDK binaries. The separately hosted signed HAP necessarily embeds its device-bound development profile; it contains no private signing key. This is source correspondence evidence, not a claim of bit-for-bit reproducible Huawei signatures.
 
 ## Privacy and contributions
 

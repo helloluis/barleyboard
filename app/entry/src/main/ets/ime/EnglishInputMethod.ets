@@ -10,8 +10,9 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
   private delegate: inputMethodEngine.KeyboardDelegate | undefined = undefined;
   private visible: boolean = false;
   private destroyed: boolean = false;
+  private panelReady: boolean = false;
   private floating: FloatingPanel | undefined = undefined;
-  private stopListener: () => void = () => { this.floating?.cancel();Session.detach(); };
+  private stopListener: () => void = () => { this.visible=false;this.floating?.cancel();Session.detach(); };
 
   onCreate(): void {
     this.destroyed = false;
@@ -22,7 +23,7 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
     } catch { AppStorage.setOrCreate('imeStatus', 'English dictionary failed to load'); }
     this.engine = inputMethodEngine.getInputMethodAbility();
     this.engine.on('inputStart', (_controller: inputMethodEngine.KeyboardController,
-      client: inputMethodEngine.InputClient) => { Session.attach(client); });
+      client: inputMethodEngine.InputClient) => { Session.attach(client);this.floating?.editorStarted(); });
     this.engine.on('inputStop', this.stopListener);
     this.engine.on('discardTypingText', () => { Session.discard(); });
     this.delegate = inputMethodEngine.getKeyboardDelegate();
@@ -30,7 +31,7 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
     this.delegate.on('editorAttributeChanged', (attribute: inputMethodEngine.EditorAttribute) => { Session.attributes(attribute); });
     this.engine.on('keyboardShow', () => {
       this.visible = true;
-      this.panel?.show().catch(() => { AppStorage.setOrCreate('imeStatus', 'Panel show failed'); });
+      if(this.panelReady) { this.floating?.show(); }
     });
     this.engine.on('keyboardHide', () => {
       // A flag transition intentionally hides the panel; do not issue a second hide.
@@ -54,15 +55,16 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
       });
       if (this.destroyed) { await engine.destroyPanel(panel); return; }
       this.panel = panel;
-      this.floating = new FloatingPanel(panel);
+      this.floating = new FloatingPanel(panel,()=>this.visible && !this.destroyed);
       await this.floating.initialize();
       await panel.setUiContent('pages/Keyboard');
-      if (this.visible && !this.destroyed) { await panel.show(); }
+      this.panelReady=true;
+      if(this.visible && !this.destroyed) { await this.floating.show(); }
     } catch { AppStorage.setOrCreate('imeStatus', 'Native panel initialization failed'); }
   }
 
   onDestroy(): void {
-    this.destroyed = true;
+    this.destroyed = true;this.panelReady=false;
     this.floating?.dispose();this.floating=undefined;
     Session.detach();
     this.engine?.off('discardTypingText');

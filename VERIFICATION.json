@@ -1,336 +1,67 @@
 {
-  "utc": "2026-12-03T23:54:27.772505+00:00",
-  "release": "Barleyboard 0.0.3",
+  "utc": "2026-12-04T01:29:44.434448+00:00",
+  "release": "Barleyboard 0.0.4",
   "artifact": {
-    "utc": "2026-12-03T23:52:27.836203+00:00",
+    "utc": "2026-12-04T01:28:07.646122+00:00",
     "display_name": "Barleyboard",
-    "version": "0.0.3",
+    "version": "0.0.4",
     "bundle": "dev.foldae.englishkeyboard",
-    "sha256": "c6b8571cbce81bbb97b82af39032108456a689027b60a80f15be834777140c15",
-    "bytes": 1875494,
+    "sha256": "44ead10e2e1ce1db2d2a44d98618f2330fb0c285b8537cc40062c4a5721e3ff2",
+    "bytes": 1907102,
     "signing_continuity": true,
     "signer_chain_sha256": "587b180f25a8ce6e984bdfb18415b1e7cfbc711919cd4633655cde97314ea753",
-    "source_files": 22,
-    "source_manifest_sha256": "e8a7f135218d3e2631d81b384ef83dc15a4644918cd8e88c808e495b95c057d3",
-    "permissions": []
+    "source_files": 25,
+    "source_manifest_sha256": "975c0cd834dca88e820f1eac670644d6c445c1ca4736affb252475f6dd511add",
+    "permissions": [],
+    "device_bound_development_build": true,
+    "private_dictionary_included": false
   },
-  "hardware": {
-    "model": "SPN-W52",
-    "reported_os": "OpenHarmony-7.0.0.109",
-    "native_app_display_verified": "Barleyboard",
-    "normal_chooser_selected": true,
-    "fallback_preserved": true,
-    "tests": [
-      {
-        "app": "Browser",
-        "test": "native drags retain blank field",
-        "pass": true,
-        "expected_synthetic_text": "",
-        "actual_length": 0
-      },
-      {
-        "app": "Browser",
-        "test": "large automatic glide",
-        "pass": true,
-        "expected_synthetic_text": "to",
-        "actual_length": 2
-      },
-      {
-        "app": "Browser",
-        "test": "large optional correction",
-        "pass": true,
-        "expected_synthetic_text": "too",
-        "actual_length": 3
-      },
-      {
-        "app": "Browser",
-        "test": "Barleyboard Large blank",
-        "pass": true,
-        "expected_synthetic_text": "",
-        "actual_length": 0
-      },
-      {
-        "app": "Browser",
-        "test": "Barleyboard Large glide",
-        "pass": true,
-        "expected_synthetic_text": "to",
-        "actual_length": 2
-      },
-      {
-        "app": "Browser",
-        "test": "Barleyboard Large alternative",
-        "pass": true,
-        "expected_synthetic_text": "too",
-        "actual_length": 3
-      },
-      {
-        "app": "Browser",
-        "test": "Barleyboard Large automatic spacing",
-        "pass": true,
-        "expected_synthetic_text": "too to",
-        "actual_length": 6
-      },
-      {
-        "app": "Browser",
-        "test": "Barleyboard Large punctuation",
-        "pass": true,
-        "expected_synthetic_text": "too to. to",
-        "actual_length": 10
-      },
-      {
-        "app": "Browser",
-        "test": "Barleyboard Large explicit space",
-        "pass": true,
-        "expected_synthetic_text": "too to. to to",
-        "actual_length": 13
-      },
-      {
-        "app": "Browser",
-        "test": "Barleyboard Large backspace",
-        "pass": true,
-        "expected_synthetic_text": "too to. to t",
-        "actual_length": 12
-      },
-      {
-        "app": "Browser",
-        "test": "Compact selection keeps focus and blank editor",
-        "pass": true,
-        "expected_synthetic_text": "",
-        "actual_length": 0
-      },
-      {
-        "app": "Browser",
-        "test": "Compact automatic entry",
-        "pass": true,
-        "expected_synthetic_text": "to",
-        "actual_length": 2
-      },
-      {
-        "app": "Browser",
-        "test": "Compact correction",
-        "pass": true,
-        "expected_synthetic_text": "too",
-        "actual_length": 3
-      },
-      {
-        "app": "Browser",
-        "test": "Compact spacing and punctuation",
-        "pass": true,
-        "expected_synthetic_text": "too to. to",
-        "actual_length": 10
-      },
-      {
-        "app": "Browser",
-        "test": "Compact backspace",
-        "pass": true,
-        "expected_synthetic_text": "too to. t",
-        "actual_length": 9
-      },
-      {
-        "app": "Browser",
-        "test": "Compact dragging preserves editor",
-        "pass": true,
-        "expected_synthetic_text": "too to. t",
-        "actual_length": 9
-      },
-      {
-        "app": "Notes",
-        "test": "Large Notes new blank document",
-        "pass": true,
-        "expected_synthetic_text": "",
-        "actual_length": 0
-      },
-      {
-        "app": "Notes",
-        "test": "Large Notes automatic entry",
-        "pass": true,
-        "expected_synthetic_text": "to",
-        "actual_length": 2
-      },
-      {
-        "app": "Notes",
-        "test": "Large Notes correction",
-        "pass": true,
-        "expected_synthetic_text": "too",
-        "actual_length": 3
-      },
-      {
-        "app": "Notes",
-        "test": "Large Notes spacing and punctuation",
-        "pass": true,
-        "expected_synthetic_text": "too to. to",
-        "actual_length": 10
-      },
-      {
-        "app": "Notes",
-        "test": "Large Notes backspace",
-        "pass": true,
-        "expected_synthetic_text": "too to. t",
-        "actual_length": 9
-      },
-      {
-        "app": "Notes",
-        "test": "Compact Notes entry after resizing",
-        "pass": true,
-        "expected_synthetic_text": "too to. t to",
-        "actual_length": 12
-      },
-      {
-        "app": "Notes",
-        "test": "Compact Notes correction",
-        "pass": true,
-        "expected_synthetic_text": "too to. t too",
-        "actual_length": 13
-      },
-      {
-        "app": "Notes",
-        "test": "Compact Notes drag preserves focus and text",
-        "pass": true,
-        "expected_synthetic_text": "too to. t too",
-        "actual_length": 13
-      },
-      {
-        "app": "Browser",
-        "test": "Dock transition stays visible and focused",
-        "pass": true,
-        "expected_synthetic_text": "",
-        "actual_length": 0
-      },
-      {
-        "app": "Browser",
-        "test": "Docked automatic entry",
-        "pass": true,
-        "expected_synthetic_text": "to",
-        "actual_length": 2
-      },
-      {
-        "app": "Browser",
-        "test": "Undock transition stays visible and focused",
-        "pass": true,
-        "expected_synthetic_text": "to",
-        "actual_length": 2
-      },
-      {
-        "app": "Browser",
-        "test": "FINAL Large automatic entry",
-        "pass": true,
-        "expected_synthetic_text": "to",
-        "actual_length": 2
-      },
-      {
-        "app": "Browser",
-        "test": "FINAL Large correction",
-        "pass": true,
-        "expected_synthetic_text": "too",
-        "actual_length": 3
-      },
-      {
-        "app": "Browser",
-        "test": "FINAL Compact entry and spacing",
-        "pass": true,
-        "expected_synthetic_text": "too to",
-        "actual_length": 6
-      },
-      {
-        "app": "Browser",
-        "test": "FINAL Compact correction",
-        "pass": true,
-        "expected_synthetic_text": "too too",
-        "actual_length": 7
-      },
-      {
-        "app": "Browser",
-        "test": "FINAL Compact drag and focus",
-        "pass": true,
-        "expected_synthetic_text": "too too",
-        "actual_length": 7
-      },
-      {
-        "app": "Notes",
-        "test": "FINAL Notes persistence across app/update",
-        "pass": true,
-        "expected_synthetic_text": "too to. t too",
-        "actual_length": 13
-      },
-      {
-        "app": "Notes",
-        "test": "FINAL Notes keyboard reopening",
-        "pass": true,
-        "expected_synthetic_text": "too to. t too",
-        "actual_length": 13
-      }
-    ],
-    "native_drag_tests": [
-      {
-        "requested": [
-          230,
-          110
-        ],
-        "actual": [
-          230,
-          110
-        ],
-        "focus_preserved": true,
-        "pass": true
-      },
-      {
-        "requested": [
-          -150,
-          -70
-        ],
-        "actual": [
-          -150,
-          -70
-        ],
-        "focus_preserved": true,
-        "pass": true
-      },
-      {
-        "requested": [
-          120,
-          60
-        ],
-        "actual": [
-          120,
-          60
-        ],
-        "focus_preserved": true,
-        "pass": true
-      }
-    ],
-    "screen_edge_tests": [
-      {
-        "end": [
-          3180,
-          1600
-        ],
-        "panel": [
-          2070,
-          1538,
-          1170,
-          585
-        ],
-        "in_screen": true
-      },
-      {
-        "end": [
-          80,
-          200
-        ],
-        "panel": [
-          14,
-          138,
-          1170,
-          585
-        ],
-        "in_screen": true
-      }
-    ],
-    "final_artifact_smoke": "PASS: Large/Compact input and correction, Compact drag/focus, Notes document persistence and keyboard reopening",
-    "screenshots": "Reviewed full-screen synthetic Browser only"
-  },
+  "device_status": "Disconnected. Not installed or physically tested. Last verified installed release: 0.0.3.",
+  "historical_device_evidence": "docs/verification-v0.0.3.json",
   "source_checks": {
     "clean_unsigned_build": true,
+    "signed_build": true,
+    "signature_verification": true,
+    "panel": {
+      "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof",
+      "passed": 34,
+      "tests": [
+        "size cycle is Large Compact Sliver Large",
+        "full-size presets unchanged; sliver tiny",
+        "unknown hardware never auto-expands",
+        "absent hardware restores preferred full size",
+        "connecting keyboard collapses explicit full size",
+        "explicit expansion survives duplicate show/device events",
+        "new editor with physical keyboard collapses again",
+        "disconnect restores last explicitly selected size",
+        "manually selected sliver remains preferred without hardware",
+        "single grip tap never cycles or inserts",
+        "double tap cycles once on lift",
+        "long press is not double tap",
+        "drag slop triggers native capture once and cancels pending tap",
+        "cancel/multitouch does not leave pending double tap",
+        "wrong pointer cannot complete gesture",
+        "separated taps do not cycle",
+        "initial attached keyboard lays out only sliver",
+        "show keeps attached-keyboard sliver",
+        "double-tap cycle from sliver explicitly expands",
+        "duplicate show preserves explicit large override",
+        "second cycle uses exact Compact physical dimensions",
+        "third cycle returns tiny floating mode",
+        "explicit docking remains supported",
+        "sliver exits docking without stealing editor focus",
+        "editor change reapplies hardware-aware sliver",
+        "hot removal applies no-keyboard preference",
+        "hot add collapses existing compact panel",
+        "removing unrelated device does not lose remaining keyboard",
+        "late async result cannot show hidden editor",
+        "enumeration failure degrades to sliver",
+        "enumeration timeout stays bounded and does not expand",
+        "non-alphabetic device is not a full keyboard",
+        "disposed panel cannot mutate and subscriptions are removed",
+        "stale enumeration result cannot overwrite newer hardware state"
+      ]
+    },
     "bounds_cases_passed": 13,
     "composition_cases_passed": 11,
     "glide_fixture": {
@@ -341,23 +72,28 @@
     "synthetic_dictionary_merge": true
   },
   "limitations": [
-    "No full device reboot acceptance",
-    "No broad human accuracy benchmark for this UI release",
-    "No private personal-dictionary import",
-    "No Android compatibility-app input acceptance",
+    "Hardware/Bluetooth detection and hotplug classification untested on MateBook",
+    "Tiny panel minimum size and corner placement need physical validation",
+    "Native movement now starts after drag slop; physical drag/double-tap interplay untested",
+    "Browser/Notes input and focus after new size transitions untested",
+    "No full reboot qualification",
+    "No personal dictionary import; unfinished local importer preserved separately and excluded",
+    "Android compatibility-app input unqualified",
     "Tap prediction/autocorrection incomplete",
-    "Panel size/position not persisted across process restart"
+    "Panel size/position not persisted across process restart",
+    "Development HAP is signed for configured test device; browser download-to-install path untested"
   ],
   "privacy": {
     "private_vocabulary_included": false,
     "private_vocabulary_accessed_for_release": false,
     "typing_logs": false,
     "network_permissions": false,
-    "signing_material_published": false
+    "signing_private_keys_in_repository": false,
+    "standalone_profiles_in_repository": false,
+    "hap_contains_required_embedded_development_profile": true
   },
-  "prior_failed_approaches": [
-    "Per-touch moveTo lost drag movement; replaced with native startMoving",
-    "External popup did not appear; replaced with in-panel menu",
-    "Dock transition hid panel due to duplicate hide; transition guard passes physical dock/undock tests"
+  "sources": [
+    "https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/inputdevice-guidelines/",
+    "https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-inputdevice/"
   ]
 }
