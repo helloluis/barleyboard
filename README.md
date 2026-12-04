@@ -42,6 +42,10 @@ The controlled 20-word glide fixture currently ranks 19/20 words first. **typing
 
 Keep an existing keyboard available as a fallback. No root, privilege escalation, forced IME enabling or signing bypass is needed or provided.
 
+## Install without USB
+
+Opening the downloaded v0.0.4 HAP produced a user-reported “can't parse” error. Installation is **not complete**. The archive/signature checks pass; the exact file-handler failure is unconfirmed. Follow the [native HarmonyOS Terminal installation guide](docs/install-without-usb.md), using Huawei's documented debug-HAP `bm install` path. The helper verifies the artifact before requesting an in-place update. Actual MateBook execution remains untested.
+
 ## Build
 
 Prerequisites: DevEco Studio 6.0.1 with HarmonyOS SDK/API21 and its normal Java/Node/ohpm/hvigor tools. The supplied helper defaults to the standard macOS installation; set `DEVECO_HOME` to the DevEco `Contents` directory if different.
