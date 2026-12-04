@@ -83,6 +83,16 @@ export class WordWriter {
     } catch (error) { this.invalidate(); throw error; }
     finally { this.busy = false; }
   }
+  // Code/symbol input is literal, including digits after a glide. Never add spaces.
+  async literal(text: string): Promise<void> {
+    this.busy = true;
+    try {
+      const start = await this.check(); await this.finish();
+      await this.port.insert(text);
+      this.separator = false; this.expected = start + text.length;
+    } catch (error) { this.invalidate(); throw error; }
+    finally { this.busy = false; }
+  }
   async backspace(): Promise<void> {
     this.busy = true;
     try {

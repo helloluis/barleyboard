@@ -1,5 +1,6 @@
 import { inputMethodEngine } from '@kit.IMEKit';
 import { WordPort, WordWriter } from '../core/WordWriter';
+import tabKey from 'libbarleytab.so';
 
 class ClientPort implements WordPort {
   private client: inputMethodEngine.InputClient;
@@ -112,6 +113,25 @@ export class Session {
   }
   static insert(value: string): Promise<void> {
     return Session.run((writer: WordWriter) => writer.text(value));
+  }
+  static literal(value: string): Promise<void> {
+    return Session.run((writer: WordWriter) => writer.literal(value));
+  }
+  static tab(): Promise<void> {
+    const client = Session.client, generation = Session.generation;
+    return Session.run(async (writer: WordWriter) => {
+      await writer.commit();
+      if (!client || generation !== Session.generation || client !== Session.client) { return; }
+      // Validate the still-attached editor immediately before a real system key event.
+      await client.getTextIndexAtCursor();
+      if (generation !== Session.generation || client !== Session.client) { return; }
+      const result = tabKey.pressTab();
+      const message = result === 0 ? 'Tab sent' : result === -1 ?
+        'Allow the system prompt, refocus the editor, then tap Tab again' :
+        result === -2 ? 'Tab requires system authorization; no text inserted' :
+        'Tab unavailable (' + result.toString() + '); no text inserted';
+      AppStorage.setOrCreate('imeStatus', message);
+    });
   }
   static backspace(): Promise<void> { return Session.run((writer: WordWriter) => writer.backspace()); }
   static async close(): Promise<void> {

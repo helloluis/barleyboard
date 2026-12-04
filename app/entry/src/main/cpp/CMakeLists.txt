@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.5.0)
+project(barleytab)
+add_library(barleytab SHARED tab.cpp)
+target_compile_features(barleytab PRIVATE cxx_std_17)
+target_compile_options(barleytab PRIVATE -Wall -Wextra -Werror -Wno-unused-command-line-argument)
+target_link_libraries(barleytab PUBLIC libace_napi.z.so libohinput.so)

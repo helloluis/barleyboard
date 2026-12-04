@@ -1,10 +1,10 @@
 {
-  "utc": "2026-12-04T10:58:45.799754+00:00",
-  "release": "Barleyboard 0.0.20 development candidate",
+  "utc": "2026-12-04T11:43:37.602904+00:00",
+  "release": "Barleyboard 0.0.21 development candidate",
   "artifact": {
-    "version": "0.0.20",
-    "sha256": "1273d53034b6e9b26899ed41d7cfed986a8fd3eb15ee8a001cd9aac0a8bbaa3a",
-    "bytes": 1954349,
+    "version": "0.0.21",
+    "sha256": "02225c542dd053d5a579bdfc502189321c9d26d2e63a662d8194808407a5fd00",
+    "bytes": 3261320,
     "signature_verified": true,
     "same_signer": true,
     "same_uid": true,
@@ -14,7 +14,7 @@
     "private_seed_accessed": false
   },
   "bundle": "dev.foldae.englishkeyboard",
-  "source_manifest_sha256": "06b14fb1006bd8a072715662543cac00b39a7ea60b58998704b1429cb8192f83",
+  "source_manifest_sha256": "c49d4ea1e474bc4980ade6f8cf5d6c28d1c09f0f5e8eda6ff4d0d71e8fe34c7a",
   "api_level": 21,
   "source_checks": {
     "activation": {
@@ -22,15 +22,15 @@
       "scope": "Actual extension and panel source with mocked framework; NOT physical PDF reader proof"
     },
     "panel": {
-      "passed": 38,
+      "passed": 45,
       "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof"
     },
     "writer": {
-      "passed": 19,
+      "passed": 23,
       "scope": "synthetic portable composition tests, not device acceptance"
     },
     "session": {
-      "passed": 8,
+      "passed": 13,
       "scope": "Mac synthetic client tests; no hardware acceptance"
     },
     "trail": {
@@ -39,140 +39,172 @@
     },
     "geometry": {
       "passed": 13,
-      "scope": "portable bounds; test_geometry.cjs stdout; not physical drag/focus proof"
+      "scope": "Mac portable bounds, not device proof"
+    },
+    "native_tab": {
+      "passed": 6,
+      "scope": "real C++ core with fake OS boundary; no device events"
+    },
+    "symbol_layout": {
+      "passed": true,
+      "scope": "two 26-key pages; complete ASCII digits/punctuation; exact requested glyphs on page one"
     }
   },
-  "physical_status": "Installed in place on MateBook Fold S SPN-W52. Visual/typing checks pass as listed; full keyboard closeout incomplete.",
+  "physical_status": "Signed in-place update. Literal symbols and corner retention verified in Browser/Notes; actual Tab completion verified in native HiShell after user-approved OS authorization.",
   "known_open": [
     "WPS Office 12.1.3.28090 read-only PDF popup reproduced",
     "Dock/float visibility fails; v017 and v019 experimental fixes failed and were removed from v020",
     "Huawei clamshell keyboard handover",
     "private dictionary import and device restart persistence",
     "broad human glide accuracy; known idealized typing-to-topping miss",
-    "screen-reader/hover-tooltip end-to-end qualification"
+    "screen-reader/hover-tooltip end-to-end qualification",
+    "Floating-position persistence across extension process/device restart",
+    "Browser Tab key-up not observed in three scoped event tests, including focus held",
+    "HiShell manual Close followed by same-editor tap does not reliably reopen"
   ],
   "physical_checks": [
     {
-      "test": "Synthetic Notes fixture reset",
+      "test": "requested literal terminal symbols",
       "pass": true
     },
     {
-      "test": "Notes Large automatic glide",
+      "test": "Compact position during symbol typing",
       "pass": true
     },
     {
-      "test": "Notes consecutive glide spacing",
+      "test": "first symbol page exact ASCII",
       "pass": true
     },
     {
-      "test": "Notes Compact consecutive glide spacing",
+      "test": "second symbol page exact ASCII",
       "pass": true
     },
     {
-      "test": "Notes punctuation spacing",
+      "test": "page change retains corner",
       "pass": true
     },
     {
-      "test": "Icon Backspace changes exactly one character",
+      "test": "two glides still separated",
       "pass": true
     },
     {
-      "test": "Notes Close hides",
+      "test": "literal digit immediately after glide",
       "pass": true
     },
     {
-      "test": "Notes Close retains text",
+      "test": "Large typing retains dragged position",
       "pass": true
     },
     {
-      "test": "Notes explicit refocus reopens",
+      "test": "Large Close/refocus retains corner",
       "pass": true
     },
     {
-      "test": "Compact drag retains editor focus and stays bounded",
+      "test": "Compact position survives Large round trip",
       "pass": true
     },
     {
-      "test": "Sliver size and focus",
-      "pass": true
+      "test": "Sliver cycle restores Large corner",
+      "pass": false
     },
     {
-      "test": "Double tap returns Large",
-      "pass": true
-    },
-    {
-      "test": "Browser final Large automatic glide",
-      "pass": true
-    },
-    {
-      "test": "Browser final consecutive spacing",
-      "pass": true
-    },
-    {
-      "test": "Browser final Compact spacing",
-      "pass": true
-    },
-    {
-      "test": "Shift icon changes next letter",
-      "pass": false,
-      "status": "invalid expectation: existing word writer correctly separated the following tapped uppercase letter"
-    },
-    {
-      "test": "Shift icon capitalizes next key and preserves separator",
-      "pass": true
-    },
-    {
-      "test": "Browser Backspace removes uppercase letter only",
-      "pass": true
-    },
-    {
-      "test": "Glide after Backspace does not double space",
-      "pass": true
-    },
-    {
-      "test": "Browser final Close hides",
-      "pass": true
-    },
-    {
-      "test": "Browser final Close retains text",
-      "pass": true
-    },
-    {
-      "test": "Browser final field tap reopens",
-      "pass": true
-    },
-    {
-      "test": "Browser optional correction verification",
-      "pass": false,
-      "status": "not verified: accessibility suggestion selector did not match; no guessed click"
-    },
-    {
-      "test": "Browser optional correction using visually verified too suggestion",
+      "test": "Sliver retained corner after return",
       "pass": true,
-      "method": "keyboard-only screenshot verified current three candidates; tap middle suggestion; earlier accessibility selector unavailable"
+      "rect": [
+        2830,
+        217,
+        140,
+        85
+      ]
     },
     {
-      "test": "Actual wider translucent trail and clear on lift",
+      "test": "Sliver cycle settled result restores Large corner",
       "pass": true,
-      "scope": "cropped device captures; age expiry separately tested with synthetic clocks; frame rate unmeasured"
+      "rect": [
+        226,
+        222,
+        1794,
+        795
+      ]
+    },
+    {
+      "test": "Notes focus keeps Compact corner",
+      "pass": true
+    },
+    {
+      "test": "Notes requested ASCII glyphs",
+      "pass": true
+    },
+    {
+      "test": "Notes typing retains Compact corner",
+      "pass": true
+    },
+    {
+      "test": "Notes Close/refocus retains Compact corner",
+      "pass": true
     }
   ],
-  "historical_physical": {
-    "version": "0.0.12",
-    "bluetooth_connect": "Luis confirmed complete hide; live window inspection agreed",
-    "bluetooth_disconnect": "Luis confirmed return after field tap; live window inspection agreed"
+  "position_baseline": {
+    "version": "0.0.20",
+    "dragged_xy": [
+      234,
+      288
+    ],
+    "after_refocus_xy": [
+      723,
+      1193
+    ],
+    "result": "snap-back reproduced"
   },
-  "failed_docking_attempts": [
-    "v015 changes mode but hides",
-    "v017 prevalidation approach failed physical visibility",
-    "v018 diagnostic found late framework hide after native show",
-    "v019 acknowledgement approach still failed physical visibility; both attempted changes excluded from v020"
-  ],
-  "privacy": {
-    "private_seed_accessed": false,
-    "private_words_in_source_or_hap": false,
-    "final_app_diagnostic_logging": false,
-    "captures": "cropped keyboard only, synthetic gestures"
+  "position_fixed_retest": {
+    "version": "0.0.21",
+    "dragged_xy": [
+      234,
+      288
+    ],
+    "after_refocus_xy": [
+      234,
+      288
+    ],
+    "result": "pass"
   },
-  "inspector_limitation": "IME panel dump returned only an empty root. Correction was then verified using the actual cropped visual candidates and observed text replacement; accessibility/tooltip runtime qualification remains open."
+  "retained_prior_evidence": "docs/verification-v0.0.20.json",
+  "privacy": "synthetic fields only; private vocabulary untouched; no input logs or personal seed in package",
+  "tab_device": {
+    "version": "0.0.21",
+    "scope": "physical MateBook, native HiShell 7.0.0.40; fresh scratch terminal only",
+    "bundle": "com.huawei.hmos.hishell",
+    "tab_completion": {
+      "pass": true,
+      "steps": [
+        "Barleyboard letter keys entered ech",
+        "Barleyboard native Tab completed echo",
+        "Barleyboard explicit Space, synthetic marker via test input, Barleyboard Enter",
+        "Terminal printed BARLEY_TAB_OK"
+      ],
+      "first_followup": "Failed: test assumed trailing completion space; echoBARLEY_TAB_OK was command-not-found. Explicit Space rerun passed."
+    },
+    "no_linux_provisioning": true,
+    "browser_keydown": true,
+    "browser_text_insertions": 0,
+    "browser_keyup": {
+      "status": "not observed",
+      "approaches": [
+        "field event listeners",
+        "document capture listeners",
+        "document capture with Tab focus transfer prevented"
+      ],
+      "next": "No further unchanged retries; need platform dispatch evidence before changing event timing."
+    },
+    "terminal_close_reopen": {
+      "status": "limited",
+      "observation": "Same-terminal tap after manual Close did not reliably reopen; fresh editor attachment from Browser then terminal focus did. No repeated force-enable or changed keyboard policy."
+    },
+    "requested_glyphs": {
+      "pass": true,
+      "method": "Barleyboard first symbol page keys typed into own scratch terminal; visible glyphs verified; input not executed and cleared with Ctrl+U",
+      "synthetic_text": "~`[]{}|"
+    }
+  },
+  "authorization": "Luis chose Allow on actual Huawei screen-control prompt; no decision automated."
 }

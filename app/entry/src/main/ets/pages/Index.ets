@@ -14,7 +14,7 @@ struct Index {
           this.status = 'System chooser unavailable; no settings were changed.';
         });
       })
-      Text('Experimental v0.0.20 candidate. Keep your existing keyboard available. No personal vocabulary, typing logs or network access.').fontSize(16).fontColor('#BBC4C7')
+      Text('Experimental v0.0.21 candidate. Keep your existing keyboard available. No personal vocabulary, typing logs or network access.').fontSize(16).fontColor('#BBC4C7')
     }.padding(36).width('100%').height('100%').justifyContent(FlexAlign.Center).backgroundColor('#1C2226')
   }
 }

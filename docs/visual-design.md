@@ -31,3 +31,9 @@ Test all three sizes for clipping/bounds, touch input, focus retention and drag/
 The actual WPS read-only PDF popup and dock/float visibility are open failures. Earlier mocked lifecycle tests did not close it. Huawei clamshell handover, full restart persistence and private-dictionary import also remain open. The Bluetooth connect/hide and disconnect/refocus transitions were physically confirmed before this visual revision; preserve those regressions.
 
 All new SVG icons are original project artwork under the repository's Apache-2.0 license. FlorisBoard is visual inspiration, not a bundled asset or gesture dependency.
+
+## Terminal keys and stable corner placement — 0.0.21
+
+Keep the existing 26 character-key hit targets. Two literal ASCII symbol pages use the same canvas grid; ⇄ replaces Shift only in symbols, and ⇥ replaces the comma footer only in symbols. Alphabet Shift, letter layout and glide path data are unchanged. Tab is a real native key down/up pair behind the platform's own authorization, with no spaces/text fallback.
+
+Track the actual native window rectangle because startMoving takes ownership of the drag and may not deliver a final touch update. Preserve each size's last position across typing, symbol pages and hide/show; clamp to screen bounds without resetting to a default. WPS read-only activation and dock/float visibility remain open.

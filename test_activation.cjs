@@ -20,6 +20,7 @@ function load(file){
  const m={exports:{}};cache.set(file,m);
  const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
  new Function('require','module','exports',js)((name)=>{
+  if(name==='libbarleytab.so')return {default:{pressTab:()=>{throw Error('Unexpected Tab in activation test')}}};
   if(kits[name])return kits[name];
   if(name.endsWith('/Lexicon'))return {Lexicon:{engine:{loadTSV:()=>{}},ready:false}};
   const base=path.resolve(path.dirname(file),name);

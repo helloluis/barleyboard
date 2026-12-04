@@ -1,13 +1,15 @@
 // Synthetic client only. Exercise real Session/WordWriter, no native device or user text.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const ts=require('/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor/node_modules/typescript');
-global.AppStorage={setOrCreate:()=>{}};
+const storage=new Map();global.AppStorage={setOrCreate:(k,v)=>storage.set(k,v)};
+let tabCalls=0,tabResult=0;
 const cache=new Map();
 function load(file){
  file=path.resolve(file);if(cache.has(file))return cache.get(file).exports;
  const m={exports:{}};cache.set(file,m);
  const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
  new Function('require','module','exports',js)((name)=>{
+  if(name==='libbarleytab.so')return {default:{pressTab:()=>{tabCalls++;return tabResult;}}};
   if(name==='@kit.IMEKit')return {inputMethodEngine:{PATTERN_TEXT:0,PATTERN_NULL:-1}};
   const base=path.resolve(path.dirname(file),name);
   return load(['.ts','.ets'].map(ext=>base+ext).find(f=>fs.existsSync(f)));
@@ -39,6 +41,13 @@ class Client {
  c=new Client();let hidden=0;Session.attach(c,{hide:async()=>{assert.equal(c.range,null);hidden++;}});await Promise.resolve();await Session.word('hello');await Session.close();
  assert.equal(hidden,1);assert.equal(c.value,'hello');passed.push('Close finalizes text then informs framework controller');
  const closing=Session.close();Session.detach();await closing;assert.equal(hidden,1);passed.push('old-session Close cannot hide a new client keyboard');
+ c=new Client();Session.attach(c);await Promise.resolve();await Session.word('hello');await Session.literal('42');
+ assert.equal(c.value,'hello42');assert.equal(c.range,null);passed.push('literal digits after glide never gain an automatic separator');
+ await Session.tab();assert.equal(tabCalls,1);assert.equal(c.value,'hello42');assert.equal(c.range,null);passed.push('Tab finalizes composition and dispatches a key without inserting text');
+ tabResult=-1;await Session.tab();assert.equal(c.value,'hello42');assert(storage.get('imeStatus').includes('system prompt'));passed.push('Tab authorization does not fall back to whitespace');
+ const before=tabCalls,pendingTab=Session.tab();Session.detach();await pendingTab;assert.equal(tabCalls,before);passed.push('queued Tab cancelled on detach');
+ c=new Client();Session.attach(c);await Promise.resolve();c.getTextIndexAtCursor=async()=>{Session.detach();return 0;};
+ await Session.tab();assert.equal(tabCalls,before);passed.push('Tab cannot dispatch after editor changes during commit');
  const report={scope:'Mac synthetic client tests; no hardware acceptance',passed:passed.length,tests:passed};
  fs.writeFileSync(path.join(__dirname,'evidence/session-results.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 })().catch(e=>{console.error(e);process.exitCode=1});

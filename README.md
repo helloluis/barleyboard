@@ -2,7 +2,7 @@
 
 An experimental **native HarmonyOS English keyboard** for large touch displays. It uses InputMethodExtensionAbility/IMEKit, an offline English dictionary and a portable glide recognizer. It is a HarmonyOS **HAP**, not an Android APK.
 
-Current development candidate: **0.0.20**, native API21. **Double-tap the dotted grip** to cycle Large → Compact → Sliver → Large; drag it to move the panel. The keyboard icon opens the size, Close and dock/float controls. Action controls use original outline icons, accessibility labels and native hover tips. Character keys and word suggestions remain text. See [visual design and device previews](docs/visual-design.md).
+Current development candidate: **0.0.21**, native API21. **Double-tap the dotted grip** to cycle Large → Compact → Sliver → Large; drag it to move the panel. The keyboard icon opens the size, Close and dock/float controls. Action controls use original outline icons, accessibility labels and native hover tips. Character keys and word suggestions remain text. See [visual design and device previews](docs/visual-design.md).
 
 The keyboard hides completely when a hardware keyboard is detected or another IME takes over; unknown hardware detection hides conservatively. Physical Bluetooth connect/hide and disconnect/refocus passed on v0.0.12. Huawei clamshell handover remains unverified. The actual WPS read-only PDF popup is an **open failure**; mocked lifecycle tests do not close it. [Acceptance checklist](docs/hardware-keyboard.md).
 
@@ -13,6 +13,14 @@ The dark visual approach is inspired by [FlorisBoard](https://github.com/florisb
 ![Barleyboard Compact menu on MateBook](docs/icons-menu-compact-v020.png)
 
 *Actual v0.0.20 keyboard-only MateBook captures from authored synthetic fixtures. No personal typing, accounts or unrelated windows are shown. [Design and trail preview](docs/visual-design.md).*
+
+## Terminal symbols and floating position (0.0.21)
+
+The symbol layer has two full-size pages; **⇄** switches pages. The first page exposes `~`, backtick, `[ ] { }`, `|`, backslash and terminal operators. All ASCII digits/punctuation are available. Symbol taps insert literal characters without smart spacing/case changes. **⇥** is Tab, not whitespace: it uses the native input-event API only after the system grants authorization. The prompt does not queue a delayed key; refocus the target editor and tap Tab again. Permission refusal leaves ordinary symbol entry available. Actual Tab completion passed in the installed native HiShell 7.0.0.40 after user-approved authorization: `ech` → `echo`, then an explicitly spaced synthetic command printed its marker. Browser key-down and focus traversal passed without text insertion, but key-up was not observed in three scoped tests. HiShell same-editor reopening after manual Close is also unreliable; both limitations remain open.
+
+Compact snap-back was reproduced on v0.0.20: dragging changed the real native window position but a later show reapplied stale cached coordinates. The candidate observes its own window rectangle and retains a separate position for each size; viewport changes clamp only as needed. The physical Compact Close/refocus reproduction now passes in Browser and Notes. Large drag/typing/reopen and Compact size round-trip pass. Sliver retains its dragged corner and restores Large after transition settling; the initial immediate-cycle assertion failed and remains in the verification record. Position retention is within the running extension; process/reboot persistence remains unverified.
+
+![Terminal symbol page, actual MateBook synthetic fixture](docs/terminal-compact-v021.png)
 
 ## Features
 
@@ -28,7 +36,7 @@ The dark visual approach is inspired by [FlorisBoard](https://github.com/florisb
 
 ## Status and limitations
 
-**Current:** icon-only actions and a short translucent glide trail are implemented. The current signed source/artifact identity and physical versus mocked results are recorded in `VERIFICATION.json`. Earlier v0.0.15 Browser/Notes checks passed glide spacing, Close/reopening and the three-size layout. Docking failed on hardware; the v0.0.17 attempt did not finish fixing it. The v0.0.19 acknowledgement experiment also failed on hardware. Both unsuccessful docking changes were removed from v0.0.20; their evidence remains in the private development workspace. Dock/float visibility remains unresolved, alongside WPS. Current visual/typing results are independent of those failures.
+**Current:** terminal symbols, native Tab dispatch and floating-position retention are added; Native Tab completion is physically verified after user approval; Browser key-up and HiShell manual-Close/reopen remain limited. Icon-only actions and a short translucent glide trail are implemented. The current signed source/artifact identity and physical versus mocked results are recorded in `VERIFICATION.json`. Earlier v0.0.15 Browser/Notes checks passed glide spacing, Close/reopening and the three-size layout. Docking failed on hardware; the v0.0.17 attempt did not finish fixing it. The v0.0.19 acknowledgement experiment also failed on hardware. Both unsuccessful docking changes were removed from v0.0.20; their evidence remains in the private development workspace. Dock/float visibility remains unresolved, alongside WPS. Current visual/typing results are independent of those failures.
 
 **Physical findings retained:** Bluetooth connect hides the complete keyboard and disconnect/refocus restores it. WPS Office 12.1.3.28090 reproduced the read-only PDF popup. Clamshell/native-keyboard handover, restart persistence and private import remain unfinished. The initial v0.0.6 mocked activation pass did not establish WPS correctness.
 
@@ -59,6 +67,8 @@ node test_core.cjs
 node test_activation.cjs
 node test_session.cjs
 node test_trail.cjs
+node test_symbols.cjs
+python3 test_tab.py
 ```
 
 `build.py` copies `build-profile.template.json5` to the ignored `app/build-profile.json5` if absent and builds the unsigned HAP. The public corpus is included, so downloading a separate dictionary or personal messages is unnecessary. The dictionary checksum/provenance is in `dictionary-provenance.json` and packaged source notices.

@@ -1,0 +1,210 @@
+{
+  "utc": "2026-12-04T11:43:37.602904+00:00",
+  "release": "Barleyboard 0.0.21 development candidate",
+  "artifact": {
+    "version": "0.0.21",
+    "sha256": "02225c542dd053d5a579bdfc502189321c9d26d2e63a662d8194808407a5fd00",
+    "bytes": 3261320,
+    "signature_verified": true,
+    "same_signer": true,
+    "same_uid": true,
+    "same_first_install_time": true,
+    "installed": true,
+    "source_manifest_verified": true,
+    "private_seed_accessed": false
+  },
+  "bundle": "dev.foldae.englishkeyboard",
+  "source_manifest_sha256": "c49d4ea1e474bc4980ade6f8cf5d6c28d1c09f0f5e8eda6ff4d0d71e8fe34c7a",
+  "api_level": 21,
+  "source_checks": {
+    "activation": {
+      "passed": 20,
+      "scope": "Actual extension and panel source with mocked framework; NOT physical PDF reader proof"
+    },
+    "panel": {
+      "passed": 45,
+      "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof"
+    },
+    "writer": {
+      "passed": 23,
+      "scope": "synthetic portable composition tests, not device acceptance"
+    },
+    "session": {
+      "passed": 13,
+      "scope": "Mac synthetic client tests; no hardware acceptance"
+    },
+    "trail": {
+      "passed": 8,
+      "scope": "Mac visual model tests; physical smoothness untested"
+    },
+    "geometry": {
+      "passed": 13,
+      "scope": "Mac portable bounds, not device proof"
+    },
+    "native_tab": {
+      "passed": 6,
+      "scope": "real C++ core with fake OS boundary; no device events"
+    },
+    "symbol_layout": {
+      "passed": true,
+      "scope": "two 26-key pages; complete ASCII digits/punctuation; exact requested glyphs on page one"
+    }
+  },
+  "physical_status": "Signed in-place update. Literal symbols and corner retention verified in Browser/Notes; actual Tab completion verified in native HiShell after user-approved OS authorization.",
+  "known_open": [
+    "WPS Office 12.1.3.28090 read-only PDF popup reproduced",
+    "Dock/float visibility fails; v017 and v019 experimental fixes failed and were removed from v020",
+    "Huawei clamshell keyboard handover",
+    "private dictionary import and device restart persistence",
+    "broad human glide accuracy; known idealized typing-to-topping miss",
+    "screen-reader/hover-tooltip end-to-end qualification",
+    "Floating-position persistence across extension process/device restart",
+    "Browser Tab key-up not observed in three scoped event tests, including focus held",
+    "HiShell manual Close followed by same-editor tap does not reliably reopen"
+  ],
+  "physical_checks": [
+    {
+      "test": "requested literal terminal symbols",
+      "pass": true
+    },
+    {
+      "test": "Compact position during symbol typing",
+      "pass": true
+    },
+    {
+      "test": "first symbol page exact ASCII",
+      "pass": true
+    },
+    {
+      "test": "second symbol page exact ASCII",
+      "pass": true
+    },
+    {
+      "test": "page change retains corner",
+      "pass": true
+    },
+    {
+      "test": "two glides still separated",
+      "pass": true
+    },
+    {
+      "test": "literal digit immediately after glide",
+      "pass": true
+    },
+    {
+      "test": "Large typing retains dragged position",
+      "pass": true
+    },
+    {
+      "test": "Large Close/refocus retains corner",
+      "pass": true
+    },
+    {
+      "test": "Compact position survives Large round trip",
+      "pass": true
+    },
+    {
+      "test": "Sliver cycle restores Large corner",
+      "pass": false
+    },
+    {
+      "test": "Sliver retained corner after return",
+      "pass": true,
+      "rect": [
+        2830,
+        217,
+        140,
+        85
+      ]
+    },
+    {
+      "test": "Sliver cycle settled result restores Large corner",
+      "pass": true,
+      "rect": [
+        226,
+        222,
+        1794,
+        795
+      ]
+    },
+    {
+      "test": "Notes focus keeps Compact corner",
+      "pass": true
+    },
+    {
+      "test": "Notes requested ASCII glyphs",
+      "pass": true
+    },
+    {
+      "test": "Notes typing retains Compact corner",
+      "pass": true
+    },
+    {
+      "test": "Notes Close/refocus retains Compact corner",
+      "pass": true
+    }
+  ],
+  "position_baseline": {
+    "version": "0.0.20",
+    "dragged_xy": [
+      234,
+      288
+    ],
+    "after_refocus_xy": [
+      723,
+      1193
+    ],
+    "result": "snap-back reproduced"
+  },
+  "position_fixed_retest": {
+    "version": "0.0.21",
+    "dragged_xy": [
+      234,
+      288
+    ],
+    "after_refocus_xy": [
+      234,
+      288
+    ],
+    "result": "pass"
+  },
+  "retained_prior_evidence": "docs/verification-v0.0.20.json",
+  "privacy": "synthetic fields only; private vocabulary untouched; no input logs or personal seed in package",
+  "tab_device": {
+    "version": "0.0.21",
+    "scope": "physical MateBook, native HiShell 7.0.0.40; fresh scratch terminal only",
+    "bundle": "com.huawei.hmos.hishell",
+    "tab_completion": {
+      "pass": true,
+      "steps": [
+        "Barleyboard letter keys entered ech",
+        "Barleyboard native Tab completed echo",
+        "Barleyboard explicit Space, synthetic marker via test input, Barleyboard Enter",
+        "Terminal printed BARLEY_TAB_OK"
+      ],
+      "first_followup": "Failed: test assumed trailing completion space; echoBARLEY_TAB_OK was command-not-found. Explicit Space rerun passed."
+    },
+    "no_linux_provisioning": true,
+    "browser_keydown": true,
+    "browser_text_insertions": 0,
+    "browser_keyup": {
+      "status": "not observed",
+      "approaches": [
+        "field event listeners",
+        "document capture listeners",
+        "document capture with Tab focus transfer prevented"
+      ],
+      "next": "No further unchanged retries; need platform dispatch evidence before changing event timing."
+    },
+    "terminal_close_reopen": {
+      "status": "limited",
+      "observation": "Same-terminal tap after manual Close did not reliably reopen; fresh editor attachment from Browser then terminal focus did. No repeated force-enable or changed keyboard policy."
+    },
+    "requested_glyphs": {
+      "pass": true,
+      "method": "Barleyboard first symbol page keys typed into own scratch terminal; visible glyphs verified; input not executed and cleared with Ctrl+U",
+      "synthetic_text": "~`[]{}|"
+    }
+  },
+  "authorization": "Luis chose Allow on actual Huawei screen-control prompt; no decision automated."
+}

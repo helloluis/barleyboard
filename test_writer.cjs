@@ -47,5 +47,10 @@ class Editor {
  assert.equal(e.value,'(hello\nworld');passed.push('opening punctuation and newline need no extra separator');
  e=new Editor();w=new WordWriter(e,true);for(let i=1;i<=20;i++){await w.word(i%2?'hello':'world',i);w.invalidate();}
  assert.equal(e.value,Array.from({length:20},(_,i)=>i%2?'world':'hello').join(' '));passed.push('20 consecutive glides with metadata churn');
+ e=new Editor();w=new WordWriter(e,true);await w.word('hello',1);await w.literal('123');assert.equal(e.value,'hello123');assert(!w.canReplace());passed.push('literal numbers suppress pending glide separator and release correction');
+ const symbols="~`[]{}|\\_=+-*/<>@#$%&()?!:;\"',.^";
+ e=new Editor();w=new WordWriter(e,true);for(const glyph of symbols){await w.literal(glyph);}assert.equal(e.value,symbols);passed.push('terminal punctuation remains exact ASCII without transformations or spacing');
+ await w.text('x');assert.equal(e.value,symbols+'x');passed.push('letter tap after literal punctuation has no smart separator');
+ e=new Editor();w=new WordWriter(e,true);await w.literal('[]');e.pos=1;w.selection(1,1);await w.literal('{}');assert.equal(e.value,'[{}]');await w.backspace();assert.equal(e.value,'[{]');passed.push('literal insertion at moved caret and backspace preserve surrounding code');
  const result={utc:new Date().toISOString(),scope:'synthetic portable composition tests, not device acceptance',passed:passed.length,tests:passed};fs.writeFileSync(path.join(__dirname,'evidence/writer-results.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 })().catch(e=>{console.error(e);process.exit(1)});

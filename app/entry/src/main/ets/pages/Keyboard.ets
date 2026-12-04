@@ -5,6 +5,7 @@ import { FloatingPanel } from '../ime/FloatingPanel';
 import { PanelSize } from '../core/PanelPolicy';
 import { GripGesture, GripAction } from '../core/GripGesture';
 import { GlideTrail, TrailSegment } from '../core/GlideTrail';
+import { symbolAt } from '../core/Symbols';
 
 @Entry
 @Component
@@ -21,6 +22,7 @@ struct Keyboard {
   @State sizeMenuVisible: boolean = false;
   @State shifted: boolean = false;
   @State symbols: boolean = false;
+  @State symbolPage: number = 0;
   @State choices: string[] = [];
   private canvas: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
   private trailCanvas: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
@@ -30,13 +32,13 @@ struct Keyboard {
   private gestureGeneration: number = -1;
   private pointer: number = -1;
   private gripGesture: GripGesture = new GripGesture();
-  private symbolKeys: string = '1234567890@#$%&*()-!?/;:"+';
 
   private clear(): void {
     this.points = []; this.choices = []; this.gestureGeneration = -1;
     this.clearTrail();
   }
 
+  aboutToAppear(): void { FloatingPanel.current?.observeWindow(this.getUIContext().getWindowName()); }
   aboutToDisappear(): void { this.clear(); }
   private clearTrail(): void {
     if(this.trailTimer>=0) { clearTimeout(this.trailTimer);this.trailTimer=-1; }
@@ -78,13 +80,13 @@ struct Keyboard {
       c.fillStyle='#343D43';
       this.rounded((point.x-44)*sx,(point.y-44)*sy,88*sx,108*sy,8);
       c.fillStyle='#F1F0EB';c.font=vp2px(this.compact ? 28 : 32).toString()+'px sans-serif';c.textAlign='center';c.textBaseline='middle';
-      const label=this.symbols ? this.symbolKeys[index] : (this.shifted ? letter.toUpperCase() : letter);
+      const label=this.symbols ? symbolAt(letter,this.symbolPage) : (this.shifted ? letter.toUpperCase() : letter);
       c.fillText(label,point.x*sx,(point.y+8)*sy);index++;
     });
-    c.fillStyle=this.shifted ? '#A8C3B1' : '#293238';
+    c.fillStyle=(this.symbols ? this.symbolPage===1 : this.shifted) ? '#A8C3B1' : '#293238';
     this.rounded(6*sx,266*sy,138*sx,108*sy,8);
-    c.fillStyle=this.shifted ? '#18251D' : '#F1F0EB';c.font=vp2px(this.compact ? 26 : 30).toString()+'px sans-serif';
-    c.fillText('⇧',75*sx,318*sy);
+    c.fillStyle=(this.symbols ? this.symbolPage===1 : this.shifted) ? '#18251D' : '#F1F0EB';c.font=vp2px(this.compact ? 26 : 30).toString()+'px sans-serif';
+    c.fillText(this.symbols ? '⇄' : '⇧',75*sx,318*sy);
     c.fillStyle='#293238';this.rounded(856*sx,266*sy,138*sx,108*sy,8);
     c.fillStyle='#F1F0EB';c.fillText('⌫',925*sx,318*sy);
   }
@@ -135,6 +137,10 @@ struct Keyboard {
       .accessibilityText('Drag keyboard; double-tap to cycle Large, Compact, Sliver').id('foldae-drag-handle')
   }
 
+  private toggleShift(): void {
+    if(this.symbols) { this.symbolPage=1-this.symbolPage; }
+    else { this.shifted=!this.shifted; }
+  }
   private touch(event: TouchEvent): void {
     if (this.dragging || !this.attached || this.canvas.width <= 0 || this.canvas.height <= 0) { return; }
     if (event.type === TouchType.Cancel || event.touches.length > 1) { this.clear();this.paint();return; }
@@ -152,7 +158,7 @@ struct Keyboard {
       const start = this.points[0];
       const moved = this.points.some((p: Point) => squared(start,p)>900);
       if (!moved && point.y>260 && point.x<150) {
-        this.shifted=!this.shifted;
+        this.toggleShift();
       } else if (!moved && point.y>260 && point.x>850) {
         Session.backspace();this.choices=[];
       } else if (!moved) {
@@ -161,9 +167,11 @@ struct Keyboard {
           const d = squared(point,p);if(d<distance) { best=letter;distance=d; }
         });
         if(best) {
-          if(this.symbols) { best=this.symbolKeys['qwertyuiopasdfghjklzxcvbnm'.indexOf(best)]; }
-          else if(this.shifted) { best=best.toUpperCase();this.shifted=false; }
-          Session.insert(best);
+          if(this.symbols) { Session.literal(symbolAt(best,this.symbolPage)); }
+          else {
+            if(this.shifted) { best=best.toUpperCase();this.shifted=false; }
+            Session.insert(best);
+          }
         }
       } else if (!this.symbols && this.glideAllowed && Lexicon.ready) {
         const candidates = Lexicon.engine.recognize(this.points);
@@ -213,9 +221,10 @@ struct Keyboard {
         // Semantic hit targets over the two canvas-drawn action glyphs.
         Button({ type: ButtonType.Normal }).width('13.8%').height('27.7%')
           .position({ x: '0.6%', y: '68.2%' }).backgroundColor(Color.Transparent)
-          .accessibilityText('Shift').accessibilitySelected(this.shifted)
-          .bindTips('Shift', { appearingTime: 600 })
-          .onClick(()=>{ this.clear();this.shifted=!this.shifted;this.paint(); })
+          .accessibilityText(this.symbols ? 'Next symbol page' : 'Shift')
+          .accessibilitySelected(this.symbols ? this.symbolPage===1 : this.shifted)
+          .bindTips(this.symbols ? 'Next symbol page' : 'Shift', { appearingTime: 600 })
+          .onClick(()=>{ this.clear();this.toggleShift();this.paint(); })
         Button({ type: ButtonType.Normal }).width('13.8%').height('27.7%')
           .position({ x: '85.6%', y: '68.2%' }).backgroundColor(Color.Transparent)
           .accessibilityText('Backspace').bindTips('Backspace', { appearingTime: 600 })
@@ -227,17 +236,19 @@ struct Keyboard {
       Row({ space: 6 }) {
         this.actionIcon(this.symbols ? $r('app.media.action_letters') : $r('app.media.action_symbols'),
           this.symbols ? 'Letter keys' : 'Number and symbol keys',this.symbols,()=>{
-            this.clear();this.symbols=!this.symbols;this.paint();
+            this.clear();this.symbols=!this.symbols;this.symbolPage=0;this.shifted=false;this.paint();
           })
-        Button(',').width(52).height(this.compact ? 48 : 56).fontSize(28).backgroundColor('#293238').fontColor('#F1F0EB').borderRadius(10)
-          .onClick(() => { this.clear();Session.insert(','); })
+        Button(this.symbols ? '⇥' : ',').width(52).height(this.compact ? 48 : 56).fontSize(28).backgroundColor('#293238').fontColor('#F1F0EB').borderRadius(10)
+          .accessibilityText(this.symbols ? 'Tab key' : 'Comma')
+          .bindTips(this.symbols ? 'Tab — terminal completion' : 'Comma', { appearingTime: 600 })
+          .onClick(() => { this.clear();if(this.symbols) { Session.tab(); } else { Session.insert(','); } })
         Button({ type: ButtonType.Normal }) {
           Image($r('app.media.action_space')).width(32).height(32).draggable(false)
         }.layoutWeight(1).height(this.compact ? 48 : 56).backgroundColor('#343D43').borderRadius(10)
           .accessibilityText('Space').bindTips('Space', { appearingTime: 600 })
           .onClick(() => { this.clear();Session.insert(' '); })
         Button('.').width(52).height(this.compact ? 48 : 56).fontSize(28).backgroundColor('#293238').fontColor('#F1F0EB').borderRadius(10)
-          .onClick(() => { this.clear();Session.insert('.'); })
+          .onClick(() => { this.clear();if(this.symbols) { Session.literal('.'); } else { Session.insert('.'); } })
         this.actionIcon($r('app.media.action_enter'),'Enter',false,()=>{ this.clear();Session.insert('\n'); })
       }.width('100%')
     }.width('100%').height('100%').padding(this.compact ? 8 : 12).backgroundColor('#1C2226').borderRadius(18).clip(true)
