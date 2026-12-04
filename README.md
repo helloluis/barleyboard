@@ -2,17 +2,23 @@
 
 An experimental **native HarmonyOS English keyboard** for large touch displays. It uses InputMethodExtensionAbility/IMEKit, an offline English dictionary and a portable glide recognizer. It is a HarmonyOS **HAP**, not an Android APK.
 
-Current development candidate: **0.0.21**, native API21. **Double-tap the dotted grip** to cycle Large → Compact → Sliver → Large; drag it to move the panel. The keyboard icon opens the size, Close and dock/float controls. Action controls use original outline icons, accessibility labels and native hover tips. Character keys and word suggestions remain text. See [visual design and device previews](docs/visual-design.md).
+Current development candidate: **0.0.26**, native API21. **Double-tap the dotted grip** to cycle Large → Compact → Sliver → Large; drag it to move the panel. The keyboard icon opens the size, key-click mute, Close and dock/float controls. Action controls use original outline icons, accessibility labels and native hover tips. Character keys and word suggestions remain text. See [visual design and device previews](docs/visual-design.md).
 
 The keyboard hides completely when a hardware keyboard is detected or another IME takes over; unknown hardware detection hides conservatively. Physical Bluetooth connect/hide and disconnect/refocus passed on v0.0.12. Huawei clamshell handover remains unverified. The actual WPS read-only PDF popup is an **open failure**; mocked lifecycle tests do not close it. [Acceptance checklist](docs/hardware-keyboard.md).
 
 The dark visual approach is inspired by [FlorisBoard](https://github.com/florisboard/florisboard). This is an independent ArkUI implementation, not an official FlorisBoard release or a complete port. No FlorisBoard logos, icons, fonts, theme assets or recognizer code are bundled.
 
-![Barleyboard Large on MateBook](docs/icons-large-v020.png)
+![Barleyboard Large on MateBook](docs/key-surfaces-large-v026.png)
 
-![Barleyboard Compact menu on MateBook](docs/icons-menu-compact-v020.png)
+## Key feel and local sound (0.0.26)
 
-*Actual v0.0.20 keyboard-only MateBook captures from authored synthetic fixtures. No personal typing, accounts or unrelated windows are shown. [Design and trail preview](docs/visual-design.md).*
+The normal-shaped mode key shows its destination (`123` or `ABC`) in bundled Source Serif 4, with a muted slate tint. Vertical gaps between character-key faces are 10 logical units rather than 22, with unchanged labels/recognition centers and larger visible caps. Backspace uses a centered original vector icon. Character keys have restrained raised shading and an immediate recessed press state; their hitboxes stay fixed. Action keys use the same visual treatment. Press state clears on release, cancellation, multi-touch, editor change and resizing. The full glide path remains separate from its fading visual trail.
+
+A 142 ms [tactile mechanical-key recording by StavSounds](https://freesound.org/people/StavSounds/sounds/766628/) is bundled under verified **CC0**, with quiet 0.22 playback gain. [Listen to the bundled sample](app/entry/src/main/resources/rawfile/key-click.mp3). No network or microphone is used. The speaker icon in the keyboard menu toggles a private, persistent mute preference. Its v0.0.25 stale-icon defect is fixed; both directions and persistence across an extension-process restart passed on the MateBook in v0.0.26. Playback follows system media volume/mute and silent/vibrate mode, and plays at most once per tap or accepted glide, never on each crossed key.
+
+**Physical audio gate:** Huawei's Basic input-method mode blocks speaker/multimedia APIs. v0.0.22 encountered that restriction on the MateBook. v0.0.26 checks the supported security-mode API and leaves audio inactive in Basic mode; it does not change the mode or bypass it. Full mode must be selected by the user in system keyboard settings. Audible device playback is **not verified while that decision is pending**. Visual/typing tests are separate. Font license and per-file audio provenance: [asset notices](LICENSES/ASSET-NOTICES.txt).
+
+*The v0.0.26 previews are actual keyboard-only MateBook captures from synthetic test content. They do not prove audio, broader usability, or closure of the known functional failures. Detailed results are in [VERIFICATION.json](VERIFICATION.json).*
 
 ## Terminal symbols and floating position (0.0.21)
 
@@ -69,6 +75,8 @@ node test_session.cjs
 node test_trail.cjs
 node test_symbols.cjs
 python3 test_tab.py
+node test_key_feedback.cjs
+node test_sound.cjs
 ```
 
 `build.py` copies `build-profile.template.json5` to the ignored `app/build-profile.json5` if absent and builds the unsigned HAP. The public corpus is included, so downloading a separate dictionary or personal messages is unnecessary. The dictionary checksum/provenance is in `dictionary-provenance.json` and packaged source notices.

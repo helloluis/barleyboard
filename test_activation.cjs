@@ -22,6 +22,7 @@ function load(file){
  new Function('require','module','exports',js)((name)=>{
   if(name==='libbarleytab.so')return {default:{pressTab:()=>{throw Error('Unexpected Tab in activation test')}}};
   if(kits[name])return kits[name];
+  if(name.endsWith('/KeySound'))return {KeySound:{initialize:()=>{},dispose:()=>{}}};
   if(name.endsWith('/Lexicon'))return {Lexicon:{engine:{loadTSV:()=>{}},ready:false}};
   const base=path.resolve(path.dirname(file),name);
   return load(['.ts','.ets'].map(ext=>base+ext).find(f=>fs.existsSync(f)));

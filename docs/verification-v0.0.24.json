@@ -1,0 +1,250 @@
+{
+  "utc": "2026-12-04T12:47:45.517645+00:00",
+  "release": "Barleyboard 0.0.24 development candidate",
+  "bundle": "dev.foldae.englishkeyboard",
+  "api_level": 21,
+  "artifact": {
+    "version": "0.0.24",
+    "sha256": "377b291abab9b2b2269e537a5f04582999163e628ce9be6952acaaaa41fc6707",
+    "bytes": 3572139,
+    "signature_verified": true,
+    "same_signer": true,
+    "same_uid": true,
+    "same_first_install_time": true,
+    "installed": true,
+    "source_manifest_verified": true,
+    "private_seed_accessed": false
+  },
+  "source_manifest_sha256": "1cf853159e27f01d18cebf2d634188a1255175ecd35694d529c8e6ca81130b33",
+  "source_checks": {
+    "activation": {
+      "passed": 20,
+      "scope": "Actual extension and panel source with mocked framework; NOT physical PDF reader proof"
+    },
+    "panel": {
+      "passed": 45,
+      "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof"
+    },
+    "writer": {
+      "passed": 23,
+      "scope": "synthetic portable composition tests, not device acceptance"
+    },
+    "session": {
+      "passed": 13,
+      "scope": "Mac synthetic client tests; no hardware acceptance"
+    },
+    "trail": {
+      "passed": 8,
+      "scope": "Mac visual model tests; physical smoothness untested"
+    },
+    "geometry": {
+      "passed": 13,
+      "scope": "Mac portable bounds, not device proof"
+    },
+    "native_tab": {
+      "passed": 6,
+      "scope": "real C++ core with fake OS boundary; no device events"
+    },
+    "symbol_layout": {
+      "passed": true,
+      "scope": "two 26-key pages; complete ASCII digits/punctuation; exact requested glyphs on page one"
+    },
+    "key_feedback": {
+      "scope": "Actual gesture controller methods with synthetic platform/recognizer; NOT visual/human audio evidence",
+      "passed": 7,
+      "tests": [
+        "down highlights immediately; lift clears and inserts/clicks once",
+        "cancel clears without text/sound",
+        "multitouch cancels without delayed commit",
+        "glide keeps full samples, no crossing clicks, one word/finish click",
+        "editor/size clear cancels pending feedback and commit",
+        "literal symbols retain one click and unmodified insertion",
+        "semantic Shift/Backspace overlay cancels pressed state"
+      ]
+    },
+    "sound_policy": {
+      "scope": "Mac source tests with mock audio/preferences; NOT audible device proof",
+      "passed": 8,
+      "tests": [
+        "no unloaded playback",
+        "quiet one-shot and duplicate suppression",
+        "silent, vibrate, system mute and zero volume suppress audio",
+        "mute persisted and effective",
+        "mute survives service recreation",
+        "unmute resumes local playback",
+        "release disables playback",
+        "restricted mode never initializes audio"
+      ]
+    }
+  },
+  "known_open": [
+    "WPS Office 12.1.3.28090 read-only PDF popup reproduced",
+    "Dock/float visibility fails; v017 and v019 experimental fixes failed and were removed from v020",
+    "Huawei clamshell keyboard handover",
+    "private dictionary import and device restart persistence",
+    "broad human glide accuracy; known idealized typing-to-topping miss",
+    "screen-reader/hover-tooltip end-to-end qualification",
+    "Floating-position persistence across extension process/device restart",
+    "Browser Tab key-up not observed in three scoped event tests, including focus held",
+    "HiShell manual Close followed by same-editor tap does not reliably reopen"
+  ],
+  "physical_status": "Visual/typing tests on physical MateBook; key-click playback blocked pending user-controlled Full mode. No audio-output pass claimed.",
+  "audio": {
+    "asset": "Keyboard_Tactile_12",
+    "creator": "StavSounds",
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/people/StavSounds/sounds/766628/",
+    "sha256": "bd0bf47b42eadb6991f8e0ccc849af9a0d55d59d87297ab323348090332f3e73",
+    "duration_seconds": 0.142041,
+    "sample_rate": 44100,
+    "channels": 2,
+    "gain": 0.22,
+    "native_playback": "waiting_for_user: Full mode",
+    "human_listening": "untested",
+    "ambient_capture": false
+  },
+  "physical_checks": [
+    {
+      "test": "Notes new build shows",
+      "pass": true
+    },
+    {
+      "test": "Browser new build shows",
+      "pass": true
+    },
+    {
+      "test": "Large glide spacing",
+      "pass": true
+    },
+    {
+      "test": "Large punctuation",
+      "pass": true
+    },
+    {
+      "test": "Large backspace",
+      "pass": true
+    },
+    {
+      "test": "Large requested terminal glyphs",
+      "pass": true
+    },
+    {
+      "test": "Symbol changes preserve position",
+      "pass": true
+    },
+    {
+      "test": "Compact dimensions unchanged",
+      "pass": true
+    },
+    {
+      "test": "Compact glide spacing",
+      "pass": true
+    },
+    {
+      "test": "Compact hold commits once",
+      "pass": true
+    },
+    {
+      "test": "Sliver dimensions unchanged",
+      "pass": false
+    },
+    {
+      "test": "Sliver matches unchanged 72x44vp floor policy",
+      "pass": true,
+      "actual_pixels": [
+        140,
+        85
+      ],
+      "earlier_harness_expected_height": 86
+    },
+    {
+      "test": "Sliver double-tap restores Large",
+      "pass": true
+    },
+    {
+      "test": "Large hold inserts once",
+      "pass": true
+    },
+    {
+      "test": "Close hides",
+      "pass": true
+    },
+    {
+      "test": "Browser refocus reopens",
+      "pass": true
+    },
+    {
+      "test": "Compact pressed screenshot timing",
+      "pass": false,
+      "reason": "Captured diff affects header only, not target key; this image does not prove pressed rendering. Need a timed hold capture."
+    },
+    {
+      "test": "Notes Compact focus preserves corner",
+      "pass": true
+    },
+    {
+      "test": "Notes consecutive glides and spacing",
+      "pass": true
+    },
+    {
+      "test": "Notes punctuation and backspace",
+      "pass": true
+    },
+    {
+      "test": "Notes literal terminal symbols preserved",
+      "pass": true
+    },
+    {
+      "test": "Notes typing/page changes retain position",
+      "pass": true
+    },
+    {
+      "test": "Notes Close hides",
+      "pass": true
+    },
+    {
+      "test": "Notes refocus reopens at retained corner",
+      "pass": true
+    },
+    {
+      "test": "Large pressed screenshot",
+      "pass": true,
+      "method": "Actual held h key screenshot compared with released screenshot; changed pixels confined to target key rectangle",
+      "diff_bbox": [
+        492,
+        155,
+        582,
+        237
+      ]
+    },
+    {
+      "test": "Compact pressed capture, precomputed geometry",
+      "pass": true,
+      "diff_bbox": [
+        309,
+        107,
+        382,
+        173
+      ],
+      "target_key_diff": [
+        0,
+        2,
+        72,
+        68
+      ]
+    }
+  ],
+  "prior_failures": [
+    "v022 default button padding clipped mode label; v023 padding fix, v024 border-radius ordering fix",
+    "v022 audio API denied in Basic input-method sandbox; v024 explicitly gates audio on supported security mode",
+    "initial Sliver harness expected 86px; unchanged floor policy gives 85px",
+    "initial Compact held-key screenshot missed target pressed interval; retained as failed capture"
+  ],
+  "unchanged_boundaries": [
+    "No personal dictionary accessed/imported/bundled",
+    "No Linux/Omarchy actions",
+    "No device reboot",
+    "No microphone/network permission",
+    "No system audio volume or input-mode setting changed by agent"
+  ]
+}

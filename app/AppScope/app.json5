@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "dev.foldae.englishkeyboard",
     "vendor": "foldae",
-    "versionCode": 21,
-    "versionName": "0.0.21",
+    "versionCode": 26,
+    "versionName": "0.0.26",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

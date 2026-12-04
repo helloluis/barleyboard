@@ -37,3 +37,31 @@ All new SVG icons are original project artwork under the repository's Apache-2.0
 Keep the existing 26 character-key hit targets. Two literal ASCII symbol pages use the same canvas grid; ⇄ replaces Shift only in symbols, and ⇥ replaces the comma footer only in symbols. Alphabet Shift, letter layout and glide path data are unchanged. Tab is a real native key down/up pair behind the platform's own authorization, with no spaces/text fallback.
 
 Track the actual native window rectangle because startMoving takes ownership of the drag and may not deliver a final touch update. Preserve each size's last position across typing, symbol pages and hide/show; clamp to screen bounds without resetting to a default. WPS read-only activation and dock/float visibility remain open.
+
+
+## Raised keys and quiet click — 0.0.24
+
+- Mode key: ordinary rounded rectangle; destination label `123` / `ABC`, Source Serif 4 (SIL OFL 1.1), muted slate `#414653`. Zero internal text padding prevents the SDK default from clipping the label.
+- Canvas key surfaces: shallow dark lower edge, restrained light upper edge, charcoal face. Pressing removes the raised edge and darkens/recesses the face without translating the component or changing its hitbox. Cancel, multi-touch, editor generation, drag, size changes and release clear pressed states.
+- ArkUI buttons: matching normal/pressed shadows and border highlights. Explicit radius follows the border declaration because setting the border otherwise reset the visible radius on the physical PC.
+- Keep all three manual panel sizes, literal terminal symbols, automatic glide entry, 280 ms trail and per-size positions. Sliver remains a grip-only pill and does not emit key clicks while dragging/cycling.
+- Local preloaded SoundPool (two streams), 142 ms CC0 mechanical-key sample, 0.22 gain. A speaker/mute icon joins the existing menu. No recurring sound on glide movement and no recording/network permission. A 35 ms duplicate guard prevents rapid duplicate callbacks; system mute/volume/silent mode remain authoritative.
+- Basic-mode audio is deliberately inactive: Huawei documents speakers/multimedia as restricted. Full mode is a user-controlled system gate, not something the app enables. Mute preference is private; no words, key identities or typing counters are logged.
+
+![Large, actual MateBook](key-surfaces-large-v024.png)
+![Compact, actual MateBook](key-surfaces-compact-v024.png)
+![Compact key held, actual MateBook](key-pressed-compact-v024.png)
+![Sliver, actual MateBook](key-sliver-v024.png)
+
+Earlier v0.0.22 had a clipped mode label and attempted audio initialization before checking Basic mode. Both defects were found on the device; the corrected release retains those failed observations in its development evidence. Sound policy and press cancellation have source-level tests; actual audible output remains a separate acceptance gate.
+
+
+## Tighter rows, centered Backspace and reactive controls — 0.0.26
+
+Character faces grow from 108 to 120 logical vertical units in the existing 390-unit canvas. The row pitch stays 130, reducing visible gaps from 22 to 10 without shrinking labels, changing recognition centers, resizing the panel or reducing touch targets. Labels are centered in the taller faces. Shift and Backspace semantic targets grow to match. Backspace is original, vertically symmetric SVG artwork centered by the native button layout, avoiding font ascent/baseline differences. Sliver has no character rows and retains its existing grip-only geometry.
+
+The mute callback changed audio state on v0.0.25 but its icon did not redraw. The shared action builder passed state by value. It now takes one typed object literal by reference, as required by [Huawei's builder parameter rules](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/arkts-builder/). This also keeps other action icons, selected states and accessible labels reactive. The audio permission gate remains separate.
+
+![Large, v0.0.26 physical synthetic fixture](key-surfaces-large-v026.png)
+![Compact, v0.0.26 physical synthetic fixture](key-surfaces-compact-v026.png)
+![Sliver, v0.0.26 physical synthetic fixture](key-sliver-v026.png)

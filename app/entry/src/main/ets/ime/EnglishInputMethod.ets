@@ -1,4 +1,5 @@
 import { InputMethodExtensionAbility, inputMethodEngine, inputMethod, InputMethodSubtype } from '@kit.IMEKit';
+import { KeySound } from './KeySound';
 import { Session } from './Session';
 import { Lexicon } from '../core/Lexicon';
 import { util } from '@kit.ArkTS';
@@ -21,6 +22,10 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
     };
   private stopListener: () => void = () => { this.visible=false;this.activation.stop();this.floating?.editorStopped();Session.detach(); };
 
+  private soundModeListener: (mode: inputMethodEngine.SecurityMode) => void = (mode: inputMethodEngine.SecurityMode) => {
+    KeySound.dispose();KeySound.initialize(this.context,mode===inputMethodEngine.SecurityMode.FULL);
+  };
+
   onCreate(): void {
     this.destroyed = false;
     try {
@@ -29,6 +34,10 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
       Lexicon.ready = true;
     } catch { AppStorage.setOrCreate('imeStatus', 'English dictionary failed to load'); }
     this.engine = inputMethodEngine.getInputMethodAbility();
+    try {
+      KeySound.initialize(this.context,this.engine.getSecurityMode()===inputMethodEngine.SecurityMode.FULL);
+      this.engine.on('securityModeChange',this.soundModeListener);
+    } catch { KeySound.initialize(this.context,false); }
     try { this.imeSetting=inputMethod.getSetting();this.imeSetting.on('imeChange',this.imeListener); } catch {}
     this.engine.on('inputStart', (_controller: inputMethodEngine.KeyboardController,
       client: inputMethodEngine.InputClient) => {
@@ -78,11 +87,13 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
   }
 
   onDestroy(): void {
+    KeySound.dispose();
     this.destroyed = true;this.panelReady=false;this.activation.stop();
     this.floating?.dispose();this.floating=undefined;
     Session.detach();
     try { this.imeSetting?.off('imeChange',this.imeListener); } catch {}
     this.imeSetting=undefined;
+    this.engine?.off('securityModeChange',this.soundModeListener);
     this.engine?.off('discardTypingText');
     this.delegate?.off('selectionChange');
     this.delegate?.off('editorAttributeChanged');

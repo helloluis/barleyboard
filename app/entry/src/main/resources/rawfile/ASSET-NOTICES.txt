@@ -1,0 +1,14 @@
+Bundled visual/audio assets (2026-12-04)
+
+key-click.mp3: Keyboard_Tactile_12 by StavSounds, 2024-11-09.
+A single tactile mechanical keyboard key press, source duration 0.142 seconds.
+Source: https://freesound.org/people/StavSounds/sounds/766628/
+Download: https://cdn.freesound.org/previews/766/766628_7862587-hq.mp3
+License verified on the individual source page: CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+HQ preview is redistributed byte-for-byte; no editing/re-encoding. Playback gain is 0.22.
+No microphone recording or network audio is used by Barleyboard.
+
+SourceSerif4-Regular.ttf: Adobe Source Serif 4, unchanged font.
+Upstream: https://github.com/adobe-fonts/source-serif/tree/80d3f8894c09c937bebfa9011247d2e1c79fd6f4
+License: SIL Open Font License 1.1; see bundled SourceSerif-LICENSE.txt.
