@@ -3,6 +3,7 @@ import { KeySound } from './KeySound';
 import { Session } from './Session';
 import { Lexicon } from '../core/Lexicon';
 import { util } from '@kit.ArkTS';
+import { PanelPreferences } from './PanelPreferences';
 import { FloatingPanel } from './FloatingPanel';
 import { EditorActivation } from '../core/EditorActivation';
 
@@ -76,7 +77,7 @@ export default class EnglishInputMethod extends InputMethodExtensionAbility {
       });
       if (this.destroyed) { await engine.destroyPanel(panel); return; }
       this.panel = panel;
-      this.floating = new FloatingPanel(panel,()=>this.visible && this.activation.allows() && !this.destroyed,()=>this.activation.validate());
+      this.floating = new FloatingPanel(panel,()=>this.visible && this.activation.allows() && !this.destroyed,()=>this.activation.validate(),new PanelPreferences(this.context));
       await this.floating.initialize();
       try { this.floating.otherKeyboard(inputMethod.getCurrentInputMethod().name !== 'dev.foldae.englishkeyboard'); } catch {}
       if(Session.client) { this.floating.editorStarted(); }

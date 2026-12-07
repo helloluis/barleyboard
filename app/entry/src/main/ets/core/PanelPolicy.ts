@@ -21,8 +21,11 @@ export class PanelPolicy {
     if(this.dismissed && this.hideAcknowledged) { this.dismissed=false;this.hideAcknowledged=false; }
   }
   otherKeyboard(present: boolean): void { this.otherIme=present; }
+  mustYieldScreen(): boolean {
+    return this.dismissed || this.otherIme || this.hardware!==HardwareState.Absent;
+  }
   shouldShow(): boolean {
-    return this.active && !this.dismissed && !this.otherIme && this.hardware===HardwareState.Absent;
+    return this.active && !this.mustYieldScreen();
   }
   autoShow(): void {} // Visibility never changes the user's manual size.
   hardwareChanged(state: HardwareState): void { this.hardware=state; }

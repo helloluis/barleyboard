@@ -4,11 +4,13 @@ const ts=require('/Applications/DevEco-Studio.app/Contents/tools/hvigor/hvigor/n
 const root=path.resolve(process.env.BARLEYBOARD_SOURCE||__dirname,'app/entry/src/main/ets');
 const events=[],callbacks=new Map();let deviceListener,echoNextHide=false;
 global.AppStorage={setOrCreate:()=>{}};
-const panel={resize:async()=>{},moveTo:async()=>{},setUiContent:async()=>{},changeFlag:()=>{},startMoving:()=>{},show:async()=>events.push('show'),hide:async()=>{events.push('hide');if(echoNextHide){echoNextHide=false;await new Promise(resolve=>setTimeout(()=>{callbacks.get('keyboardHide')();resolve();},1));}}};
+const panelEvents=new Map();
+const panel={on:(n,f)=>panelEvents.set(n,f),off:n=>panelEvents.delete(n),resize:async()=>{},moveTo:async()=>{},setUiContent:async()=>{},changeFlag:()=>{},startMoving:()=>{},show:async()=>{events.push('show');panelEvents.get('show')?.();},hide:async()=>{events.push('hide');panelEvents.get('hide')?.();if(echoNextHide){echoNextHide=false;await new Promise(resolve=>setTimeout(()=>{callbacks.get('keyboardHide')();resolve();},1));}}};
 const delegate={on:()=>{},off:()=>{}};
 const engine={on:(name,fn)=>callbacks.set(name,fn),off:()=>{},createPanel:async()=>panel,destroyPanel:async()=>{}};
 class Base { constructor(){this.context={resourceManager:{getRawFileContentSync:()=>new Uint8Array()}};} }
 const kits={
+ '@kit.ArkData':{preferences:{getPreferencesSync:()=>({getSync:(_,fallback)=>fallback,putSync:()=>{},flush:async()=>{}})}},
  '@kit.IMEKit':{InputMethodExtensionAbility:Base,inputMethodEngine:{getInputMethodAbility:()=>engine,getKeyboardDelegate:()=>delegate,PanelType:{SOFT_KEYBOARD:0},PanelFlag:{FLG_FLOATING:1,FLG_FIXED:0},PATTERN_TEXT:0,PATTERN_NULL:-1},inputMethod:{getSetting:()=>({on:()=>{},off:()=>{}}),getCurrentInputMethod:()=>({name:'dev.foldae.englishkeyboard'})}},
  '@kit.ArkTS':{util:{TextDecoder:{create:()=>({decodeToString:()=>''})}}},
  '@kit.ArkUI':{display:{getDefaultDisplaySync:()=>({width:3240,height:2160,densityPixels:1.95}),on:()=>{},off:()=>{}}},

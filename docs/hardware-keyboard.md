@@ -1,4 +1,24 @@
+## 0.0.28 persistent layout and framework-owned visibility
+
+The size and docking preference is a single private `keyboard-panel` / `layout-v1` value, validated before use. It contains no text or identifiers. Restore precedes resize, UI-content attachment and application show. Save/flush only from explicit menu/cycle actions, serialized with panel changes. System hiding, Bluetooth churn and temporary Sliver floating never replace the user preference. Window coordinates remain per-size in-memory tracking; cross-process coordinate persistence is outside this change.
+
+`test_preferences.cjs` exercises real store/controller code using synthetic storage/native boundaries. It is not physical restart proof. The prepared0.0.27 Bluetooth changes are included in0.0.28: native panel show/hide events are authoritative, and a framework reveal is hidden while hardware state disallows it. Real Beaniebot field taps and connect/disconnect remain mandatory physical checks; do not equate a mock or window sample with actual hardware typing.
+
 # Yielding, Close, editor activation and three sizes
+
+## 2026-12-07: Bluetooth field-focus regression — candidate0.0.27
+
+Reported: tapping Beaniebot web fields repeatedly opens a virtual keyboard despite an active Bluetooth keyboard. Keyboard identity (Barleyboard versus Huawei) is still awaiting Luis's answer; do not blame the web app or declare this the physical root cause. Device access paused; no HDC/installation/testing was performed for this change.
+
+**Reproduced source defect:** v0.0.26 only set `shown` when its own `panel.show()` resolved. A framework-owned reveal therefore left `shown=false`; hardware suppression returned early from `hidePanel()` even though the real panel was visible. An actual-source test supplying the independent native show event fails on the old code. The old tests modeled only application-owned visibility and missed this.
+
+Candidate observes documented `Panel.on('show'/'hide')` events (available sinceAPI10 in installedAPI21 declarations). It dismisses only its own panel when the physical-keyboard/other-IME/Close policy blocks display, without detaching the client or changing another keyboard. Native visibility revisions prevent stale promises from overwriting newer native state. Hardware topology changes invalidate cached absence immediately; failed, timed-out or UNKNOWN classification never authorizes showing. A late asynchronous show rechecks policy. No Bluetooth scanning, key interception, field contents or device identifiers are logged.
+
+**Mac results:**15 targeted actual-source simulated-framework cases,46 panel/policy cases,20 activation cases,13 session cases and23 composition cases pass; unsigned native HAP0.0.27 builds onAPI21. The ordinary-input/contenteditable cases simulate their IME attachment sequences; they do not execute a browser DOM or prove Huawei event delivery. No claim of zero transient frames or physical hardware typing success. The installed0.0.26 evidence remains historical; no signer/profile change or install.
+
+**Next physical acceptance:** identify the actual shown keyboard and active IME first. With Bluetooth already connected, start/reopen the extension and tap each synthetic input/textarea/contenteditable repeatedly (12+ each), including navigation/refocus and same-field taps. Barleyboard must stay fully hidden, including no persistent sliver; record any transient flash. Type on the physical keyboard and verify caret/editing remain functional. Connect while Barleyboard is showing, repeat taps, then disconnect and verify the next legitimate editable focus restores normal use. Repeat in Beaniebot with nonprivate draft text, Huawei Browser and Notes; preserve fallback. Include rapid connect/disconnect, initial enumeration, unavailable classification, close/reopen, and unrelated mouse events. If Huawei's own keyboard is responsible, this Barleyboard patch cannot control it; inspect its supported settings/events separately, without disabling focus or another keyboard.
+
+Sources: [Huawei Panel API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-inputmethodengine/), [input device classification/events](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-inputdevice/); local API21 inputMethodEngine.d.ts1910–1949 and inputDevice KeyboardType9+.
 
 ## Fifth closeout issue: read-only PDF scrolling
 

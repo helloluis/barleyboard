@@ -1,12 +1,13 @@
 {
-  "utc": "2026-12-04T13:06:45.480908+00:00",
-  "release": "Barleyboard 0.0.26 development candidate",
+  "utc": "2026-12-07T09:46:46.168018+00:00",
+  "release": "Barleyboard 0.0.28 installed; physical Bluetooth/persistence acceptance in progress",
   "bundle": "dev.foldae.englishkeyboard",
   "api_level": 21,
   "artifact": {
-    "version": "0.0.26",
-    "sha256": "bf2991c9f4650bce659cb2f303d3f5684eca03b2f4ad1f8273fd7e5ce793db98",
-    "bytes": 3579427,
+    "utc": "2026-12-07T09:41:50.621501+00:00",
+    "version": "0.0.28",
+    "sha256": "47e2487b5cbc1632a29bbaf4f9429fcb8dd4555def153f59c787e44b316cd715",
+    "bytes": 3597088,
     "signature_verified": true,
     "same_signer": true,
     "same_uid": true,
@@ -15,23 +16,86 @@
     "source_manifest_verified": true,
     "private_seed_accessed": false
   },
-  "source_manifest_sha256": "fad58f1f93de58602a53bcce72009ef6ac73cea935e7beebcdfbc498ee2466a5",
+  "source_manifest_sha256": "468415bd6ebdf8b449ea11b6724fe79622d958503738abfaee6dcf7c8362f960",
   "source_checks": {
     "activation": {
+      "scope": "Actual extension and panel source with mocked framework; NOT physical PDF reader proof",
       "passed": 20,
-      "scope": "Actual extension and panel source with mocked framework; NOT physical PDF reader proof"
+      "tests": [
+        "Notes cold attach/show survives native hide acknowledgement ordering",
+        "Notes visible editor transition survives own hide acknowledgement",
+        "orphan show without input client stays hidden",
+        "attachment does not inherit previous orphan show request",
+        "explicit show for live editable attachment opens",
+        "new attachment alone cannot initiate panel display or hide a transitioning editor",
+        "device change during read-only viewing cannot manufacture a show request",
+        "stop then stale show cannot resurrect panel",
+        "stale client whose live cursor request fails remains hidden",
+        "invalid cursor metadata is not treated as active editing",
+        "legitimate PDF search attachment remains available",
+        "legitimate PDF annotation attachment remains available",
+        "legitimate PDF fillable numeric form attachment remains available",
+        "hide request remains hidden across unrelated events",
+        "old asynchronous validation cannot open a newer attachment",
+        "valid show requests do not defeat manual Close latch",
+        "hide acknowledgement alone cannot reopen Close",
+        "new framework show after hide acknowledgement reopens",
+        "fresh editing session after stop can reopen",
+        "nonresponsive editor probe is bounded and does not reveal panel"
+      ]
     },
     "panel": {
-      "passed": 45,
+      "passed": 46,
       "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof"
     },
     "writer": {
+      "utc": "2026-12-07T09:41:48.393Z",
+      "scope": "synthetic portable composition tests, not device acceptance",
       "passed": 23,
-      "scope": "synthetic portable composition tests, not device acceptance"
+      "tests": [
+        "lift inserts without suggestion tap",
+        "duplicate gesture ignored",
+        "alternative replaces only owned preview",
+        "successive glides separated once",
+        "punctuation has no preceding space",
+        "explicit space is not doubled",
+        "backspace deletes one character and ends alternative ownership",
+        "cursor movement invalidates alternatives",
+        "no-preview fallback inserts once; no unsafe replacement",
+        "uncertain write is not retried",
+        "delayed post-insert cursor notification preserves punctuation spacing",
+        "metadata invalidation cannot concatenate consecutive glides",
+        "new writer in same plain field recovers spacing from boundary",
+        "boundary recovery does not double explicit whitespace",
+        "punctuation boundary survives invalidation",
+        "glide after backspace starts a separated word",
+        "caret at start separates existing word; correction retains safe suffix",
+        "opening punctuation and newline need no extra separator",
+        "20 consecutive glides with metadata churn",
+        "literal numbers suppress pending glide separator and release correction",
+        "terminal punctuation remains exact ASCII without transformations or spacing",
+        "letter tap after literal punctuation has no smart separator",
+        "literal insertion at moved caret and backspace preserve surrounding code"
+      ]
     },
     "session": {
+      "scope": "Mac synthetic client tests; no hardware acceptance",
       "passed": 13,
-      "scope": "Mac synthetic client tests; no hardware acceptance"
+      "tests": [
+        "duplicate attributes/start preserve word composition",
+        "optional correction remains limited to current word",
+        "Close composition finalization retains all text",
+        "Notes PATTERN_NULL follows same spacing path",
+        "non-plain field taps never retrieve cursor context",
+        "detachment cancels queued old-client writes",
+        "Close finalizes text then informs framework controller",
+        "old-session Close cannot hide a new client keyboard",
+        "literal digits after glide never gain an automatic separator",
+        "Tab finalizes composition and dispatches a key without inserting text",
+        "Tab authorization does not fall back to whitespace",
+        "queued Tab cancelled on detach",
+        "Tab cannot dispatch after editor changes during commit"
+      ]
     },
     "trail": {
       "passed": 8,
@@ -74,6 +138,39 @@
         "unmute resumes local playback",
         "release disables playback",
         "restricted mode never initializes audio"
+      ]
+    },
+    "bluetooth_focus": {
+      "scope": "Mac actual-source framework simulation; not Huawei/Beaniebot runtime proof",
+      "passed": 15,
+      "tests": [
+        "native reveal during initial hardware enumeration stays suppressed",
+        "already-connected startup dismisses OS-owned panel reveal",
+        "ordinary input: 12 repeated fresh attach/show/reveal sequences remain hidden and attached",
+        "contenteditable: 12 repeated fresh attach/show/reveal sequences remain hidden and attached",
+        "same editor duplicate show and panel reveal remain hidden",
+        "Bluetooth disconnect restores normal keyboard on editable focus",
+        "Bluetooth connect hides without detaching hardware typing client",
+        "subsequent system reveal after connect is also suppressed",
+        "framework hide and fresh focus recover with Bluetooth absent",
+        "field show refresh catches physical keyboard even if add notification was missed",
+        "failed enumeration cannot authorize native panel reveal",
+        "native visibility subscriptions removed on destruction",
+        "late native show completion cannot override newly connected keyboard",
+        "device change invalidates cached absence while classification is pending",
+        "bounded hardware-query timeout stays suppressed"
+      ]
+    },
+    "panel_preferences": {
+      "scope": "Mac actual preference/controller source; mock storage/native boundaries",
+      "passed": 6,
+      "tests": [
+        "missing/corrupt preference safely defaults without throwing",
+        "all size/mode pairs restore before first show and survive controller/process simulation",
+        "rapid choices serialize and persist final selection",
+        "temporary sliver undocking preserves explicitly selected dock preference",
+        "Bluetooth, other IME, system hide and display changes never overwrite choices",
+        "hardware disconnect restores stored mode rather than Large floating"
       ]
     }
   },
@@ -394,5 +491,36 @@
     "letter_font_vp_compact": 28,
     "backspace": "original centered SVG; semantic target enlarged to face",
     "panel_sizes_unchanged": true
+  },
+  "candidate_0_0_27": {
+    "artifact": {
+      "file": "spikes/english-glide-keyboard/native/releases/v0.0.27-candidate/app/entry/build/default/outputs/default/entry-default-unsigned.hap",
+      "sha256": "70998618eab35d6b513903c7ea5c0ee15927899f862bbee425ae75ec4d3cba94",
+      "bytes": 3528150,
+      "signed": false,
+      "installed": false,
+      "source_manifest_verified": true,
+      "public_dictionary_unchanged": true,
+      "private_seed_accessed": false
+    },
+    "tests": {
+      "bluetooth_focus": 15,
+      "panel": 46,
+      "activation": 20,
+      "session": 13,
+      "writer": 23
+    },
+    "device_verified": false,
+    "keyboard_identity": "awaiting user identification",
+    "physical_issue_closed": false
+  },
+  "physical_v028": {
+    "installed_same_signer_data_preserved": true,
+    "current_ime": "Barleyboard",
+    "bluetooth_detected": true,
+    "repeated_synthetic_focus_samples_hidden": 18,
+    "qualification": "Focus/input and actual Beaniebot case still require confirmation; samples alone do not prove physical hardware typing.",
+    "preference_process_restart": "pending",
+    "hardware_disconnect": "pending"
   }
 }

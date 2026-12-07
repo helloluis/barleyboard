@@ -9,7 +9,12 @@ export class HardwareKeyboard {
   private revision: number=0;
   private subscribed: boolean=false;
   private changed: (state: HardwareState) => void;
-  private listener: (event: inputDevice.DeviceListener) => void=(_event: inputDevice.DeviceListener)=>{ this.refresh(); };
+  private listener: (event: inputDevice.DeviceListener) => void=(_event: inputDevice.DeviceListener)=>{
+    // A previous Absent result is no longer authoritative after topology changes.
+    // Block queued/native show events while the bounded fresh query completes.
+    if(!this.alive) { return; }
+    this.state=HardwareState.Unknown;this.changed(this.state);this.refresh();
+  };
   constructor(changed: (state: HardwareState)=>void) {
     this.changed=changed;
     try { inputDevice.on('change',this.listener);this.subscribed=true; } catch {}
@@ -18,8 +23,12 @@ export class HardwareKeyboard {
     try {
       const ids=await inputDevice.getDeviceList();
       const types=await Promise.all(ids.map((id: number)=>inputDevice.getKeyboardType(id)));
-      return types.some((type: inputDevice.KeyboardType)=>type===inputDevice.KeyboardType.ALPHABETIC_KEYBOARD) ?
-        HardwareState.Present : HardwareState.Absent;
+      if(types.some((type: inputDevice.KeyboardType)=>type===inputDevice.KeyboardType.ALPHABETIC_KEYBOARD)) {
+        return HardwareState.Present;
+      }
+      // An unclassified device is not evidence that no keyboard is attached.
+      return types.some((type: inputDevice.KeyboardType)=>type===inputDevice.KeyboardType.UNKNOWN) ?
+        HardwareState.Unknown : HardwareState.Absent;
     } catch { return HardwareState.Unknown; }
   }
   async refresh(): Promise<HardwareState> {
