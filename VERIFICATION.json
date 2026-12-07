@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-07T10:21:40.643330+00:00",
-  "release": "Barleyboard 0.0.30 installed; physical layout persistence passed, Bluetooth reconnect/Beaniebot typing awaiting user",
+  "utc": "2026-12-07T10:24:51.782221+00:00",
+  "release": "Barleyboard 0.0.30 installed; requested Bluetooth suppression and size/mode persistence verified",
   "bundle": "dev.foldae.englishkeyboard",
   "api_level": 21,
   "artifact": {
@@ -241,7 +241,7 @@
     "v030 forced keyboard-process restarts required a second fresh editor-focus cycle; no OS reboot or seamless recovery claim",
     "v030 Browser same-field tap immediately after Close does not reopen; fresh editor focus recovers"
   ],
-  "physical_status": "Current v030: disconnected reopening and size/mode persistence passed in synthetic Browser; actual Bluetooth reconnect/Beaniebot hardware typing pending. Forced stop needs second fresh focus; same-field tap after Close stays hidden. Prior v026 appearance/input/audio records below remain historical.",
+  "physical_status": "v030: Bluetooth-absent reopening and size/mode persistence physically passed in synthetic Browser; Luis explicitly confirmed Bluetooth-reconnected repeated Beaniebot taps stay hidden while hardware typing works. Forced-stop and manual-Close focus limitations remain open. Older records remain historical.",
   "audio": {
     "asset": "Keyboard_Tactile_12",
     "creator": "StavSounds",
@@ -716,6 +716,14 @@
         "pass": false,
         "closed_hidden": true,
         "one_tap_reopened": false
+      },
+      {
+        "test": "Bluetooth reconnected: repeated Beaniebot field taps stay hidden and physical keyboard typing works",
+        "pass": true,
+        "evidence": "Luis explicitly confirmed: Hidden; hardware typing works",
+        "verification": "user-confirmed physical MateBook, v0.0.30",
+        "utc": "2026-12-07T10:24:51.782221+00:00",
+        "private_typing_recorded": false
       }
     ],
     "reboot": false,
@@ -742,6 +750,6 @@
     ],
     "new_evidence": "Five distributed alphabetic static capabilities plus keyboard source distinguish full typing devices; physical profile has no full keyboard with Bluetooth disconnected. Public SDK supportKeys (max 5) and getDeviceInfo sources, API9+, no key-event monitoring or permissions.",
     "privacy": "Only aggregate hardware profile changes logged; no names, IDs, key events, editor text, or dictionary data.",
-    "remaining": "Reconnect and actual Beaniebot hardware typing/repeated-focus result awaiting user; no inference from source mocks."
+    "remaining": "Actual Bluetooth reconnect/repeated Beaniebot field taps and hardware typing now explicitly user-confirmed on v0.0.30. Other keyboard models remain untested."
   }
 }
