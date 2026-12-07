@@ -8,7 +8,7 @@ let ids=[],type=2,listQuery=null,listener=null,screen={width:3240,height:2160,de
 const input={KeyboardType:{UNKNOWN:1,ALPHABETIC_KEYBOARD:2},on:(_,cb)=>{listener=cb},off:(_,cb)=>{if(listener===cb)listener=null},getDeviceList:()=>listQuery?listQuery():Promise.resolve(ids),getKeyboardType:()=>Promise.resolve(type)};
 let displayListener=null,rectListener=null;let nativeRect={left:0,top:0,width:0,height:0};
 const ownWindow={on:(_,cb)=>{rectListener=cb},off:()=>{rectListener=null},getWindowProperties:()=>({windowRect:{...nativeRect}})};
-const kits={'@kit.InputKit':{inputDevice:input},'@kit.ArkUI':{window:{findWindow:()=>ownWindow,RectChangeReason:{DRAG_END:6}},display:{getDefaultDisplaySync:()=>screen,on:(_,cb)=>{displayListener=cb},off:()=>{displayListener=null}}},'@kit.IMEKit':{inputMethodEngine:{PanelFlag:{FLG_FLOATING:1,FLG_FIXED:0}}}};
+const kits={'@kit.PerformanceAnalysisKit':{hilog:{info:()=>{}}},'@kit.InputKit':{KeyCode:{KEYCODE_A:2017,KEYCODE_E:2021,KEYCODE_M:2029,KEYCODE_Q:2033,KEYCODE_Z:2042},inputDevice:input},'@kit.ArkUI':{window:{findWindow:()=>ownWindow,RectChangeReason:{DRAG_END:6}},display:{getDefaultDisplaySync:()=>screen,on:(_,cb)=>{displayListener=cb},off:()=>{displayListener=null}}},'@kit.IMEKit':{inputMethodEngine:{PanelFlag:{FLG_FLOATING:1,FLG_FIXED:0}}}};
 const cache=new Map();
 function load(file){
  file=path.resolve(file);if(cache.has(file))return cache.get(file).exports;
@@ -83,6 +83,12 @@ const tick=()=>new Promise(r=>setTimeout(r,10));
  listQuery=()=>new Promise(()=>{});const start=Date.now();await f.show();test('enumeration timeout stays bounded and hidden',()=>{assert(Date.now()-start<900);assert.equal(events.at(-1)[0],'hide')});
  listQuery=null;ids=[];type=3;ids=[9];await f.show();test('non-alphabetic device is not a full keyboard',()=>assert.equal(f.hardware.state,H.Absent));
  type=1;await f.show();test('unclassified keyboard type is not mistaken for absence',()=>{assert.equal(f.hardware.state,H.Unknown);assert.equal(events.at(-1)[0],'hide')});
+ input.supportKeys=async(_id,keys)=>{assert.equal(keys.length,5);return [false,false,false,false,false]};await f.show();test('unknown built-in device with no alphabetic capability permits software keyboard',()=>assert.equal(f.hardware.state,H.Absent));
+ input.supportKeys=async()=>[false,true,false,false,false];await f.show();test('single alphabetic shortcut on an unknown internal device is not a full keyboard',()=>assert.equal(f.hardware.state,H.Absent));
+ input.supportKeys=async()=>[true,true,true,true,true];input.getDeviceInfo=async()=>({sources:['keyboard']});await f.show();test('unclassified full alphabetic keyboard suppresses popup',()=>assert.equal(f.hardware.state,H.Present));
+ input.getDeviceInfo=async()=>({sources:['touchscreen']});await f.show();test('non-keyboard source is not mistaken for a full keyboard',()=>assert.equal(f.hardware.state,H.Absent));
+ input.supportKeys=async()=>[false];await f.show();test('incomplete capability response stays unknown',()=>assert.equal(f.hardware.state,H.Unknown));
+ input.supportKeys=async()=>{throw Error('capability failed')};await f.show();test('capability failure stays unknown and hidden',()=>assert.equal(f.hardware.state,H.Unknown));
  f.editorStopped();await tick();count=events.filter(e=>e[0]==='show').length;await f.show();test('stopped editor cannot resurrect panel',()=>assert.equal(events.filter(e=>e[0]==='show').length,count));
  const mutations=events.length;f.dispose();await f.cycle();test('disposed panel cannot mutate and subscriptions are removed',()=>{assert.equal(events.length,mutations);assert.equal(listener,null);assert.equal(displayListener,null)});
  let resolveOld;listQuery=()=>new Promise(resolve=>{resolveOld=resolve});const seen=[];const h=new HardwareKeyboard(s=>seen.push(s));const old=h.refresh();listQuery=null;ids=[1];type=2;await h.refresh();resolveOld([]);await old;test('stale enumeration result cannot overwrite newer hardware state',()=>assert.equal(h.state,H.Present));h.dispose();

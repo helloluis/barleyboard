@@ -1,5 +1,5 @@
 {
-  "app/AppScope/app.json5": "559c5ef5e78cc88167f0944e535080f44d9a6b792b9b1492afa347df3d7de1b4",
+  "app/AppScope/app.json5": "db527a88aefc967d1b57fcec3e7e4cf938db307a24ce72b7a76fd747807ee026",
   "app/AppScope/resources/base/element/string.json": "2aebe7194016a552cbf55d6f6f49698de5b0ec6095a10e342ca152895ab915ed",
   "app/AppScope/resources/base/media/app_icon.svg": "8c8951576e89238bd99bc566ff7423f53e71de35d917edee87850adced668faa",
   "app/entry/src/main/cpp/CMakeLists.txt": "80240246ec99270fdfc197a1639e1e28d380ea29d323aef46aa251e45713b138",
@@ -20,7 +20,7 @@
   "app/entry/src/main/ets/entryability/EntryAbility.ets": "ffe0e37dba9c928309d56376b33b1de15b3c795664ead29e2cadc7471d15361b",
   "app/entry/src/main/ets/ime/EnglishInputMethod.ets": "d584c867c3f2c62b060fd01c51dee0ff62acda46b5908679c8fa767273f095f5",
   "app/entry/src/main/ets/ime/FloatingPanel.ets": "c9e70a06c3f84c5df2f8e5a49e0da5ca52989e40b864bd665131f30a310c08a7",
-  "app/entry/src/main/ets/ime/HardwareKeyboard.ets": "883b9479f2f25025b53380b129ea499e471a060f465fbf5acf8d67715c0869bb",
+  "app/entry/src/main/ets/ime/HardwareKeyboard.ets": "886e38bceec1ac09f78fbd08bba1801cc47f9805adbbf60388852008376a0d60",
   "app/entry/src/main/ets/ime/KeySound.ets": "0759cad9b3372fef7f277a361cc5702cd695e68f2060d6839a1084a921040495",
   "app/entry/src/main/ets/ime/PanelPreferences.ets": "244bcb26ee2f4a2cfe1a31bbf47ef2137bafd42757110ee7c8c1b6e039934c6f",
   "app/entry/src/main/ets/ime/Session.ets": "5ebf34acda722b538619fb3ccdd8c76f05d1c5cee124b9ba005d4e4abe3be2a4",

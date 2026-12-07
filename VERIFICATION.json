@@ -1,13 +1,13 @@
 {
-  "utc": "2026-12-07T09:46:46.168018+00:00",
-  "release": "Barleyboard 0.0.28 installed; physical Bluetooth/persistence acceptance in progress",
+  "utc": "2026-12-07T10:21:40.643330+00:00",
+  "release": "Barleyboard 0.0.30 installed; physical layout persistence passed, Bluetooth reconnect/Beaniebot typing awaiting user",
   "bundle": "dev.foldae.englishkeyboard",
   "api_level": 21,
   "artifact": {
-    "utc": "2026-12-07T09:41:50.621501+00:00",
-    "version": "0.0.28",
-    "sha256": "47e2487b5cbc1632a29bbaf4f9429fcb8dd4555def153f59c787e44b316cd715",
-    "bytes": 3597088,
+    "utc": "2026-12-07T10:18:24.763586+00:00",
+    "version": "0.0.30",
+    "sha256": "4d2b31afdf1549f7b844587a86d41954c7ebf0a6f39b9296ecb8fd2e8225485b",
+    "bytes": 3601378,
     "signature_verified": true,
     "same_signer": true,
     "same_uid": true,
@@ -16,7 +16,7 @@
     "source_manifest_verified": true,
     "private_seed_accessed": false
   },
-  "source_manifest_sha256": "468415bd6ebdf8b449ea11b6724fe79622d958503738abfaee6dcf7c8362f960",
+  "source_manifest_sha256": "b5854393c4fff9a5c56306c363a3c738c2809097d67a8502a985a0bb0ca4ba94",
   "source_checks": {
     "activation": {
       "scope": "Actual extension and panel source with mocked framework; NOT physical PDF reader proof",
@@ -45,8 +45,62 @@
       ]
     },
     "panel": {
-      "passed": 46,
-      "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof"
+      "scope": "Mac synthetic source/controller tests with fake platform boundaries; NOT hardware/ArkUI proof",
+      "passed": 52,
+      "tests": [
+        "size cycle is Large Compact Sliver Large",
+        "full-size presets unchanged; sliver tiny",
+        "unknown hardware hides panel entirely",
+        "absent hardware permits preferred manual size",
+        "hardware attachment hides without altering manual preference",
+        "manual size or duplicate show never overrides another keyboard",
+        "hardware removal restores availability, not a forced size",
+        "Close survives repeated start/show and hardware churn in same session",
+        "new session after stop releases Close latch",
+        "other IME hides; clearing it requires active session",
+        "manual sliver remains an available third size",
+        "single grip tap never cycles or inserts",
+        "double tap cycles once on lift",
+        "long press is not double tap",
+        "drag slop triggers native capture once and cancels pending tap",
+        "cancel/multitouch does not leave pending double tap",
+        "wrong pointer cannot complete gesture",
+        "separated taps do not cycle",
+        "attached hardware receives no panel show, including sliver",
+        "size cycling cannot override physical keyboard hiding",
+        "removal restores chosen Compact size",
+        "native-captured Compact drag survives repeated show without TouchEvent updates",
+        "Compact corner survives Close and fresh show",
+        "same-screen layout callback preserves Compact position",
+        "Compact retains its own position across Large resize",
+        "Sliver retains user-chosen corner instead of always resetting bottom-right",
+        "smaller viewport clamps instead of centering",
+        "restored viewport recovers chosen Compact position",
+        "manual sliver still works",
+        "manual Large dimensions retained",
+        "docking remains optional",
+        "sliver exits docking",
+        "Close survives repeated editorStart/show and display changes",
+        "real session end then focus allows reopen",
+        "other IME stays hidden through show/dock requests",
+        "selected again can reopen in active session",
+        "hot add hides entire panel",
+        "unrelated removal cannot reveal panel with keyboard remaining",
+        "late async result cannot show hidden editor",
+        "enumeration failure hides instead of stealing screen",
+        "enumeration timeout stays bounded and hidden",
+        "non-alphabetic device is not a full keyboard",
+        "unclassified keyboard type is not mistaken for absence",
+        "unknown built-in device with no alphabetic capability permits software keyboard",
+        "single alphabetic shortcut on an unknown internal device is not a full keyboard",
+        "unclassified full alphabetic keyboard suppresses popup",
+        "non-keyboard source is not mistaken for a full keyboard",
+        "incomplete capability response stays unknown",
+        "capability failure stays unknown and hidden",
+        "stopped editor cannot resurrect panel",
+        "disposed panel cannot mutate and subscriptions are removed",
+        "stale enumeration result cannot overwrite newer hardware state"
+      ]
     },
     "writer": {
       "utc": "2026-12-07T09:41:48.393Z",
@@ -176,16 +230,18 @@
   },
   "known_open": [
     "WPS Office 12.1.3.28090 read-only PDF popup reproduced",
-    "Dock/float visibility fails; v017 and v019 experimental fixes failed and were removed from v020",
+    "Prior dock/float visibility failures retained; v030 synthetic Browser Compact dock/float and docked restart now pass, broader app coverage remains unverified",
     "Huawei clamshell keyboard handover",
     "private dictionary import and device restart persistence",
     "broad human glide accuracy; known idealized typing-to-topping miss",
     "screen-reader/hover-tooltip end-to-end qualification",
     "Floating-position persistence across extension process/device restart",
     "Browser Tab key-up not observed in three scoped event tests, including focus held",
-    "HiShell manual Close followed by same-editor tap does not reliably reopen"
+    "HiShell manual Close followed by same-editor tap does not reliably reopen",
+    "v030 forced keyboard-process restarts required a second fresh editor-focus cycle; no OS reboot or seamless recovery claim",
+    "v030 Browser same-field tap immediately after Close does not reopen; fresh editor focus recovers"
   ],
-  "physical_status": "Physical MateBook: tighter rows, centered Backspace, pressed faces, Browser/Notes typing, three sizes, position retention and mute redraw/persistence verified. Audio output still waiting for user Full-mode decision; no audible playback pass.",
+  "physical_status": "Current v030: disconnected reopening and size/mode persistence passed in synthetic Browser; actual Bluetooth reconnect/Beaniebot hardware typing pending. Forced stop needs second fresh focus; same-field tap after Close stays hidden. Prior v026 appearance/input/audio records below remain historical.",
   "audio": {
     "asset": "Keyboard_Tactile_12",
     "creator": "StavSounds",
@@ -522,5 +578,170 @@
     "qualification": "Focus/input and actual Beaniebot case still require confirmation; samples alone do not prove physical hardware typing.",
     "preference_process_restart": "pending",
     "hardware_disconnect": "pending"
+  },
+  "physical_v030": {
+    "version": "0.0.30",
+    "utc": "2026-12-07T10:19:28.811513+00:00",
+    "scope": "physical Huawei, synthetic Browser only",
+    "original_observed_selection": {
+      "size": "Large",
+      "mode": "floating",
+      "rect": [
+        723,
+        1193,
+        1794,
+        795
+      ]
+    },
+    "tests": [
+      {
+        "test": "Bluetooth absent: panel reopens on focused synthetic field",
+        "pass": true
+      },
+      {
+        "test": "Compact selected",
+        "pass": true
+      },
+      {
+        "test": "Compact floating survives own-process restart",
+        "pass": true,
+        "pid_changed": true,
+        "visible_size_samples": [
+          [
+            1170,
+            585
+          ]
+        ],
+        "first_visible_matches": true,
+        "attempts": 2,
+        "rect": [
+          723,
+          1193,
+          1170,
+          585
+        ]
+      },
+      {
+        "test": "Compact post-restart automatic glide spacing",
+        "pass": true
+      },
+      {
+        "test": "Sliver selected",
+        "pass": true
+      },
+      {
+        "test": "Sliver floating survives own-process restart",
+        "pass": true,
+        "pid_changed": true,
+        "visible_size_samples": [
+          [
+            140,
+            85
+          ]
+        ],
+        "first_visible_matches": true,
+        "attempts": 2,
+        "rect": [
+          3069,
+          1919,
+          140,
+          85
+        ]
+      },
+      {
+        "test": "Dock requested",
+        "pass": true,
+        "visible": true,
+        "rect": [
+          0,
+          1575,
+          3240,
+          585
+        ]
+      },
+      {
+        "test": "Docked Compact visible after focus",
+        "pass": true,
+        "rect": [
+          0,
+          1575,
+          3240,
+          585
+        ]
+      },
+      {
+        "test": "Compact docked survives own-process restart",
+        "pass": true,
+        "pid_changed": true,
+        "visible_size_samples": [
+          [
+            3240,
+            585
+          ]
+        ],
+        "first_visible_matches": true,
+        "attempts": 2,
+        "rect": [
+          0,
+          1575,
+          3240,
+          585
+        ]
+      },
+      {
+        "test": "Original Large floating restored",
+        "pass": true
+      },
+      {
+        "test": "Restored Large floating survives own-process restart",
+        "pass": true,
+        "pid_changed": true,
+        "visible_size_samples": [
+          [
+            1794,
+            795
+          ]
+        ],
+        "first_visible_matches": true,
+        "attempts": 2,
+        "rect": [
+          723,
+          1193,
+          1794,
+          795
+        ]
+      },
+      {
+        "test": "Ordinary Close and single field tap reopen original Large floating",
+        "pass": false,
+        "closed_hidden": true,
+        "one_tap_reopened": false
+      }
+    ],
+    "reboot": false,
+    "private_seed_accessed": false,
+    "same_field_close_limitation": "Same-field touch after manual Close remained hidden; fresh address-field then synthetic-editor focus is the supported recovery under test."
+  },
+  "hardware_classification_v030": {
+    "version": "0.0.30",
+    "physical_disconnected_profile": {
+      "device_count": 13,
+      "unclassified": 13,
+      "partial_alphabetic_capability": 1,
+      "full_keyboard_sources": 0
+    },
+    "prior_failures": [
+      {
+        "version": "0.0.28",
+        "result": "Focused synthetic Browser text field, keyboard stays hidden after Bluetooth disconnected; confirmed native touch as well as UI automation."
+      },
+      {
+        "version": "0.0.29",
+        "result": "UNKNOWN fallback using any alphabetic capability also hides incorrectly: 13 unknown internal devices, one partial-alpha device."
+      }
+    ],
+    "new_evidence": "Five distributed alphabetic static capabilities plus keyboard source distinguish full typing devices; physical profile has no full keyboard with Bluetooth disconnected. Public SDK supportKeys (max 5) and getDeviceInfo sources, API9+, no key-event monitoring or permissions.",
+    "privacy": "Only aggregate hardware profile changes logged; no names, IDs, key events, editor text, or dictionary data.",
+    "remaining": "Reconnect and actual Beaniebot hardware typing/repeated-focus result awaiting user; no inference from source mocks."
   }
 }

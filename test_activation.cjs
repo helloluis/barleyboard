@@ -9,12 +9,12 @@ const panel={on:(n,f)=>panelEvents.set(n,f),off:n=>panelEvents.delete(n),resize:
 const delegate={on:()=>{},off:()=>{}};
 const engine={on:(name,fn)=>callbacks.set(name,fn),off:()=>{},createPanel:async()=>panel,destroyPanel:async()=>{}};
 class Base { constructor(){this.context={resourceManager:{getRawFileContentSync:()=>new Uint8Array()}};} }
-const kits={
+const kits={'@kit.PerformanceAnalysisKit':{hilog:{info:()=>{}}},
  '@kit.ArkData':{preferences:{getPreferencesSync:()=>({getSync:(_,fallback)=>fallback,putSync:()=>{},flush:async()=>{}})}},
  '@kit.IMEKit':{InputMethodExtensionAbility:Base,inputMethodEngine:{getInputMethodAbility:()=>engine,getKeyboardDelegate:()=>delegate,PanelType:{SOFT_KEYBOARD:0},PanelFlag:{FLG_FLOATING:1,FLG_FIXED:0},PATTERN_TEXT:0,PATTERN_NULL:-1},inputMethod:{getSetting:()=>({on:()=>{},off:()=>{}}),getCurrentInputMethod:()=>({name:'dev.foldae.englishkeyboard'})}},
  '@kit.ArkTS':{util:{TextDecoder:{create:()=>({decodeToString:()=>''})}}},
  '@kit.ArkUI':{display:{getDefaultDisplaySync:()=>({width:3240,height:2160,densityPixels:1.95}),on:()=>{},off:()=>{}}},
- '@kit.InputKit':{inputDevice:{KeyboardType:{ALPHABETIC_KEYBOARD:2},getDeviceList:async()=>[],getKeyboardType:async()=>2,on:(_,fn)=>{deviceListener=fn},off:()=>{}}}
+ '@kit.InputKit':{KeyCode:{KEYCODE_A:2017,KEYCODE_E:2021,KEYCODE_M:2029,KEYCODE_Q:2033,KEYCODE_Z:2042},inputDevice:{KeyboardType:{ALPHABETIC_KEYBOARD:2},getDeviceList:async()=>[],getKeyboardType:async()=>2,on:(_,fn)=>{deviceListener=fn},off:()=>{}}}
 };
 const cache=new Map();
 function load(file){
